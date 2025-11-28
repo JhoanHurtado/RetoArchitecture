@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apigateway-deployment
+  namespace: ccs-system
+  labels:
+    app: apigateway
+spec:
+  replicas: 3 # Alta disponibilidad y escalado inicial
+  selector:
+    matchLabels:
+      app: apigateway
+  template:
+    metadata:
+      labels:
+        app: apigateway
+    spec:
+      containers:
+      - name: apigateway
+        image: apigateway-aot:local # Tu imagen construida localmente
+        ports:
+        - containerPort: 8080
+        # Inyección de las cadenas de conexión desde el ConfigMap (03-config.yaml)
+        env:
+        - name: ConnectionStrings__Kafka
+          valueFrom:
+            configMapKeyRef:
+              name: ccs-config
+              key: KAFKA_BOOTSTRAP_SERVERS
+        - name: ConnectionStrings__Redis
+          valueFrom:
+            configMapKeyRef:
+              name: ccs-config
+              key: REDIS_CONNECTION_STRING
+        # Optimización CRÍTICA para Native AOT: Baja solicitud de recursos
+        resources:
+          limits:
+            cpu: 300m  # Límite de CPU
+            memory: 128Mi # Límite de Memoria (Bajo por AOT)
+          requests:
+            cpu: 100m
+            memory: 64Mi

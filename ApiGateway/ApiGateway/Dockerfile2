@@ -1,0 +1,46 @@
+# -------------------------------------------------------------
+# FASE 1: BUILD (Compilación y Enlace Nativo con AOT)
+# -------------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
+
+WORKDIR /src
+
+# -------------------------------------------------------------
+# Instalar dependencias necesarias para compilar NativeAOT
+# -------------------------------------------------------------
+RUN apt-get update && apt-get install -y \
+    clang \
+    lld \
+    zlib1g-dev \
+    libkrb5-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copia el archivo de proyecto
+COPY ApiGateway.csproj .
+RUN dotnet restore
+
+# Copia todo el código fuente
+COPY . .
+
+# Publicar como AOT
+RUN dotnet publish "ApiGateway.csproj" \
+    -c Release \
+    -r linux-x64 \
+    --self-contained true \
+    /p:PublishAot=true \
+    -o /app/publish
+
+# -------------------------------------------------------------
+# FASE 2: FINAL (Imagen mínima para ejecutar binarios AOT)
+# -------------------------------------------------------------
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0 AS final
+
+WORKDIR /app
+
+# Copiar binario AOT
+COPY --from=build /app/publish/ApiGateway /app/ApiGateway
+
+EXPOSE 8080
+ENV ASPNETCORE_URLS=http://+:8080
+
+ENTRYPOINT ["/app/ApiGateway"]

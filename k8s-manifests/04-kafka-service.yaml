@@ -1,0 +1,73 @@
+# --- 4a: Persistent Volume Claim (Almacenamiento de logs de Kafka) ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: kafka-pvc
+  namespace: ccs-system
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 5Gi # Asigna 5GB para logs de Kafka (ajustable)
+---
+# --- 4b: Despliegue de Kafka (Broker simple) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-deployment
+  namespace: ccs-system
+  labels:
+    app: kafka
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka
+  template:
+    metadata:
+      labels:
+        app: kafka
+    spec:
+      containers:
+      - name: kafka
+        image: confluentinc/cp-kafka:7.6.0
+        ports:
+        - containerPort: 9099 # Puerto interno
+        volumeMounts:
+          - name: kafka-storage
+            mountPath: /var/lib/kafka/data
+        env:
+          # Configuración básica para K8s: Broker ID 1 y listeners
+          - name: KAFKA_BROKER_ID
+            value: "1"
+          - name: KAFKA_ZOOKEEPER_CONNECT
+            value: "zookeeper-service:2181" # Usamos un Service de Zookeeper
+          # CRÍTICO: Listener interno para otros pods
+          - name: KAFKA_ADVERTISED_LISTENERS
+            value: "PLAINTEXT://kafka-service:9099" 
+          - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
+            value: "1"
+        resources:
+          requests:
+            cpu: 500m
+            memory: 1Gi
+      volumes:
+        - name: kafka-storage
+          persistentVolumeClaim:
+            claimName: kafka-pvc
+---
+# --- 4c: Service de Kafka ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-service # Nombre usado por el ApiGateWay (REDIS_CONNECTION_STRING)
+  namespace: ccs-system
+spec:
+  selector:
+    app: kafka
+  ports:
+    - protocol: TCP
+      port: 9099 # Puerto de comunicación interna
+      targetPort: 9099
+  type: ClusterIP

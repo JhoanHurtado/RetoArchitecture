@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: ccs-config
+  namespace: ccs-system
+data:
+  # Las conexiones usan el nombre del Service de K8s (Service Discovery)
+  # redis-service y kafka-service se definen abajo.
+  REDIS_CONNECTION_STRING: "redis-service:6379"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka-service:9099" 
+  KAFKA_TOPIC_INPUT: "senales-input"
+  KAFKA_TOPIC_OUTPUT: "acciones-output"

@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: redis-deployment
+  namespace: ccs-system
+  labels:
+    app: redis
+spec:
+  replicas: 1 # Redis como caché maestra (para pruebas locales)
+  selector:
+    matchLabels:
+      app: redis
+  template:
+    metadata:
+      labels:
+        app: redis
+    spec:
+      containers:
+      - name: redis
+        image: redis:7.2-alpine # Imagen ligera y estable
+        ports:
+        - containerPort: 6379
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: redis-service # Nombre usado por el ApiGateWay y otros microservicios
+  namespace: ccs-system
+spec:
+  selector:
+    app: redis
+  ports:
+    - protocol: TCP
+      port: 6379 # Puerto del Service
+      targetPort: 6379 # Puerto del Pod
+  type: ClusterIP # Solo accesible dentro del clúster (por el ApiGateWay, Stream Processor)
