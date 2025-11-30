@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Incluye las configuraciones por defecto de Spring Boot -->
+    <include resource="org/springframework/boot/logging/logback/defaults.xml"/>
+
+    <!-- Obtiene el nombre de la aplicación desde application.properties -->
+    <springProperty scope="context" name="springAppName" source="spring.application.name"/>
+
+    <!-- Define un "appender" que escribe en la consola en formato JSON -->
+    <appender name="jsonConsoleAppender" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timestamp>
+                <timeZone>UTC</timeZone>
+            </timestamp>
+            <logLevel/>
+            <springAppName/>
+            <threadName/>
+            <loggerName/>
+            <message/>
+            <stackTrace/>
+        </encoder>
+    </appender>
+
+    <!-- Aplica el appender JSON a todos los logs de nivel INFO o superior -->
+    <root level="INFO">
+        <appender-ref ref="jsonConsoleAppender"/>
+    </root>
+
+</configuration>

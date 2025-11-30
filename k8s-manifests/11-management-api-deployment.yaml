@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: management-api-deployment
+  namespace: ccs-system
+  labels:
+    app: management-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: management-api
+  template:
+    metadata:
+      labels:
+        app: management-api
+    spec:
+      containers:
+      - name: management-api
+        image: management-api:local # Nombre de la imagen que construirás con Docker
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 8080
+        envFrom:
+        - configMapRef:
+            name: ccs-config # Carga toda la configuración no sensible
+        env:
+          # Inyecta la configuración sensible desde el Secret
+          - name: ConnectionStrings__DefaultConnection
+            value: "Host=postgres-service;Port=5432;Database=ccs_db;Username=ccs_user;Password=$(POSTGRES_PASSWORD)"
+          - name: POSTGRES_PASSWORD
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: POSTGRES_PASSWORD
+          - name: Jwt__Key
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: JWT_KEY
+          - name: AWS__AccessKeyId
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_ACCESS_KEY_ID
+          - name: AWS__SecretAccessKey
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_SECRET_ACCESS_KEY
+        resources:
+          requests:
+            cpu: "200m"
+            memory: "256Mi"

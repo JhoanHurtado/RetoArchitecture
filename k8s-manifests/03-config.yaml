@@ -5,8 +5,36 @@ metadata:
   namespace: ccs-system
 data:
   # Las conexiones usan el nombre del Service de K8s (Service Discovery)
-  # redis-service y kafka-service se definen abajo.
-  REDIS_CONNECTION_STRING: "redis-service:6379"
-  KAFKA_BOOTSTRAP_SERVERS: "kafka-service:9099" 
-  KAFKA_TOPIC_INPUT: "senales-input"
-  KAFKA_TOPIC_OUTPUT: "acciones-output"
+  REDIS_HOST: "redis-service"
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka-service:9092"
+
+  # Tópicos de Kafka
+  KAFKA_TOPIC_RAW_TELEMETRY: "RAW_TELEMETRY"
+  KAFKA_TOPIC_PROCESSED_EVENTS: "PROCESSED_EVENTS"
+  KAFKA_TOPIC_ALERT_STREAM: "ALERT_STREAM"
+  KAFKA_TOPIC_DLQ: "DEAD_LETTER_QUEUE"
+  KAFKA_TOPIC_RULE_MANAGEMENT: "RULE_MANAGEMENT_TOPIC"
+  KAFKA_TOPIC_VEHICLE_EVENTS: "VEHICLE_EVENTS_TOPIC"
+
+  # Conexión a PostgreSQL (Asume que hay un servicio 'postgres-service')
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/ccs_db"
+  SPRING_DATASOURCE_USERNAME: "ccs_user"
+
+  # --- Configuración para ManagementApi ---
+  ConnectionStrings__DefaultConnection: "Host=postgres-service;Port=5432;Database=ccs_db;Username=ccs_user" # La contraseña se inyecta desde un Secret
+  Jwt__Issuer: "https://api.yourdomain.com"
+  Jwt__Audience": "https://api.yourdomain.com"
+  
+  # --- Configuración para AWS Athena (Data Lake) ---
+  AWS__Region: "us-east-1"
+  AWS__AthenaDatabase: "ccs_analytics_db"
+  AWS__AthenaS3OutputLocation: "s3://tu-bucket-de-resultados-athena/queries/"
+
+  # --- Configuración para Action.Orchestrator ---
+  Kafka__Topic: "ACTION_COMMANDS"
+  Notification__EmailSettings__SmtpServer: "smtp.sendgrid.net" # Ejemplo
+  Notification__EmailSettings__Port: "587"
+  Notification__EmailSettings__Username: "apikey" # Ejemplo para SendGrid
+  Notification__EmailSettings__Password: "TU_SENDGRID_API_KEY" # ¡USAR SECRETS PARA ESTO!
+  Notification__EmailSettings__From: "alertas@ccs.com"

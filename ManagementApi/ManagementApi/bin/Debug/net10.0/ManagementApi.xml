@@ -1,0 +1,435 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>ManagementApi</name>
+    </assembly>
+    <members>
+        <member name="T:ManagementApi.Controllers.AnalyticsController">
+            <summary>
+            Endpoints para visualización analítica y consultas históricas.
+            </summary>
+            <remarks>
+            Estos endpoints están optimizados para consultas pesadas contra un Data Lake.
+            </remarks>
+        </member>
+        <member name="M:ManagementApi.Controllers.AnalyticsController.GetTelemetryHistory(System.String,System.Int64,System.Int64,System.String)">
+            <summary>
+            Obtiene el historial de telemetría para un dispositivo en un rango de tiempo.
+            </summary>
+            <param name="deviceId">ID del dispositivo a consultar.</param>
+            <param name="startTime">Fecha de inicio del rango (Unix Epoch en milisegundos).</param>
+            <param name="endTime">Fecha de fin del rango (Unix Epoch en milisegundos).</param>
+            <param name="interval">Opcional. Agregación de tiempo (ej. "1h", "1d").</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.AnalyticsController.GetTelemetrySummary(System.String,System.Int64,System.Int64)">
+            <summary>
+            Obtiene un resumen estadístico de la telemetría para un dispositivo.
+            </summary>
+            <param name="deviceId">ID del dispositivo a consultar.</param>
+            <param name="startTime">Fecha de inicio del rango (Unix Epoch en milisegundos).</param>
+            <param name="endTime">Fecha de fin del rango (Unix Epoch en milisegundos).</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.AnalyticsController.GetAnomalies(System.String,System.String)">
+            <summary>
+            Obtiene una lista de anomalías detectadas.
+            </summary>
+            <param name="deviceId">Opcional. Filtrar por ID de dispositivo.</param>
+            <param name="status">Opcional. Filtrar por estado de la anomalía (ej. "PENDING", "RESOLVED").</param>
+        </member>
+        <member name="T:ManagementApi.Controllers.AutoridadesController">
+            <summary>
+            Endpoints para la gestión de autoridades (organismos de socorro).
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.AutoridadesController.GetAll">
+            <summary>
+            Obtiene una lista de todas las autoridades.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.AutoridadesController.GetById(System.Int32)">
+            <summary>
+            Obtiene una autoridad por su ID.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.AutoridadesController.Create(ManagementApi.DTOs.CreateAutoridadDto)">
+            <summary>
+            Crea una nueva autoridad.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.AutoridadesController.Update(System.Int32,ManagementApi.DTOs.UpdateAutoridadDto)">
+            <summary>
+            Actualiza una autoridad existente.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.AutoridadesController.Delete(System.Int32)">
+            <summary>
+            Elimina una autoridad.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.Controllers.DevicesController">
+            <summary>
+            Endpoints para la gestión de dispositivos.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.GetDevices">
+            <summary>
+            Obtiene una lista de todos los dispositivos.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.GetDeviceById(System.String)">
+            <summary>
+            Obtiene los detalles de un dispositivo específico por su ID.
+            </summary>
+            <param name="id">El ID único del hardware del dispositivo.</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.CreateDevice(ManagementApi.DTOs.CreateDeviceDto)">
+            <summary>
+            Registra un nuevo dispositivo en el sistema.
+            </summary>
+            <remarks>
+            Solo los usuarios con el rol 'ADMIN' pueden crear dispositivos.
+            </remarks>
+            <param name="createDeviceDto">Datos para crear el nuevo dispositivo.</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.UpdateDevice(System.String,ManagementApi.DTOs.UpdateDeviceDto)">
+            <summary>
+            Actualiza un dispositivo existente.
+            </summary>
+            <param name="id">El ID del dispositivo a actualizar.</param>
+            <param name="updateDeviceDto">Los nuevos datos para el dispositivo.</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.DeleteDevice(System.String)">
+            <summary>
+            Elimina un dispositivo del sistema.
+            </summary>
+            <param name="id">El ID del dispositivo a eliminar.</param>
+        </member>
+        <member name="T:ManagementApi.Controllers.PropietariosController">
+            <summary>
+            Endpoints para la gestión de propietarios de vehículos.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.PropietariosController.GetAll">
+            <summary>
+            Obtiene una lista de todos los propietarios.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.PropietariosController.GetById(System.Int32)">
+            <summary>
+            Obtiene un propietario por su ID.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.PropietariosController.Create(ManagementApi.DTOs.CreatePropietarioDto)">
+            <summary>
+            Crea un nuevo propietario.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.PropietariosController.Update(System.Int32,ManagementApi.DTOs.UpdatePropietarioDto)">
+            <summary>
+            Actualiza un propietario existente.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.PropietariosController.Delete(System.Int32)">
+            <summary>
+            Elimina un propietario.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.Controllers.RolesController">
+            <summary>
+            Endpoints para consultar los roles del sistema.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.RolesController.GetAll">
+            <summary>
+            Obtiene una lista de todos los roles disponibles en el sistema.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.RolesController.GetById(System.Int32)">
+            <summary>
+            Obtiene un rol por su ID.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.Controllers.RulesController">
+            <summary>
+            Endpoints para la gestión de reglas de negocio.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.RulesController.PostRule(ManagementApi.DTOs.RuleDto)">
+            <summary>
+            Publica una regla nueva o modificada en el sistema.
+            </summary>
+            <remarks>
+            Este endpoint es exclusivo para la aplicación móvil. Valida la regla y la publica asíncronamente en Kafka.
+            El cuerpo de la solicitud debe contener la definición completa de la regla.
+            </remarks>
+            <param name="ruleDto">La definición de la regla a publicar.</param>
+        </member>
+        <member name="T:ManagementApi.Controllers.UsersController">
+            <summary>
+            Endpoints para la gestión de usuarios operacionales.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.UsersController.GetUsers">
+            <summary>
+            Obtiene una lista de todos los usuarios del sistema.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.UsersController.GetUserById(System.Guid)">
+            <summary>
+            Obtiene un usuario por su ID.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.UsersController.CreateUser(ManagementApi.DTOs.CreateUserDto)">
+            <summary>
+            Registra un nuevo usuario en el sistema.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.UsersController.UpdateUser(System.Guid,ManagementApi.DTOs.UpdateUserDto)">
+            <summary>
+            Actualiza un usuario existente.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.UsersController.DeleteUser(System.Guid)">
+            <summary>
+            Elimina un usuario.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.Controllers.VehiculosController">
+            <summary>
+            Endpoints para la gestión de vehículos.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.VehiculosController.GetAll">
+            <summary>
+            Obtiene una lista de todos los vehículos.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.VehiculosController.GetById(System.Int32)">
+            <summary>
+            Obtiene un vehículo por su ID.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.VehiculosController.Create(ManagementApi.DTOs.CreateVehiculoDto)">
+            <summary>
+            Crea un nuevo vehículo.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.VehiculosController.Update(System.Int32,ManagementApi.DTOs.UpdateVehiculoDto)">
+            <summary>
+            Actualiza un vehículo existente.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Controllers.VehiculosController.Delete(System.Int32)">
+            <summary>
+            Elimina un vehículo.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.AutoridadResponseDto">
+            <summary>
+            DTO para la respuesta de una autoridad.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.CreateAutoridadDto">
+            <summary>
+            DTO para crear una nueva autoridad.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UpdateAutoridadDto">
+            <summary>
+            DTO para actualizar una autoridad existente.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.CreateDeviceDto">
+            <summary>
+            DTO para crear o actualizar un dispositivo.
+            </summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.CreateDeviceDto.DeviceId">
+            <summary>Identificador único del hardware del dispositivo (IMEI, Serial, etc.).</summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.CreateDeviceDto.VehiculoId">
+            <summary>ID del vehículo al que está asociado.</summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.CreateDeviceDto.TipoDispositivo">
+            <summary>Tipo de dispositivo (GPS, CAMARA, etc.).</summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UpdateDeviceDto">
+            <summary>
+            DTO para actualizar un dispositivo existente.
+            </summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.UpdateDeviceDto.VehiculoId">
+            <summary>ID del vehículo al que está asociado.</summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.UpdateDeviceDto.TipoDispositivo">
+            <summary>Tipo de dispositivo (GPS, CAMARA, etc.).</summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.DeviceResponseDto">
+            <summary>
+            DTO para la respuesta de un dispositivo.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.PropietarioResponseDto">
+            <summary>
+            DTO para la respuesta de un propietario.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.CreatePropietarioDto">
+            <summary>
+            DTO para crear un nuevo propietario.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UpdatePropietarioDto">
+            <summary>
+            DTO para actualizar un propietario existente.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.RolResponseDto">
+            <summary>
+            DTO para la respuesta de un Rol.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.RuleDto">
+            <summary>
+            Define una regla de negocio para ser publicada en Kafka.
+            </summary>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.RuleId">
+            <summary>Identificador único de la regla.</summary>
+            <remarks>Dejar en null o 0 para crear una nueva regla. Proporcionar el ID para actualizar una existente.</remarks>
+            <example>123</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.VehiculoId">
+            <summary>ID del vehículo al que aplica la regla.</summary>
+            <example>101</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.Name">
+            <summary>Nombre descriptivo de la regla.</summary>
+            <example>Exceso de Velocidad en Zona Urbana</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.EventType">
+            <summary>Tipo de evento que la regla evalúa.</summary>
+            <example>TELEMETRY</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.Condition">
+            <summary>Condición lógica que dispara la regla.</summary>
+            <example>velocidad > 80 AND zona == 'URBANA'</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.ActionCommand">
+            <summary>Comando de acción a emitir si la regla se cumple.</summary>
+            <example>NOTIFY_SUPERVISOR</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.SeverityLevel">
+            <summary>Nivel de severidad de la alerta generada.</summary>
+            <example>CRITICAL</example>
+        </member>
+        <member name="P:ManagementApi.DTOs.RuleDto.IsActive">
+            <summary>Indica si la regla está activa o no.</summary>
+            <example>true</example>
+        </member>
+        <member name="T:ManagementApi.DTOs.CreateUserDto">
+            <summary>
+            Datos para crear un nuevo usuario.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UpdateUserDto">
+            <summary>
+            Datos para actualizar un usuario existente.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UserResponseDto">
+            <summary>
+            Representa la vista de un usuario devuelta por la API.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.VehiculoResponseDto">
+            <summary>
+            DTO para la respuesta de un vehículo.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.CreateVehiculoDto">
+            <summary>
+            DTO para crear un nuevo vehículo.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.UpdateVehiculoDto">
+            <summary>
+            DTO para actualizar un vehículo existente.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.Analytics.TelemetryHistoryDto">
+            <summary>
+            Representa un punto de datos en una serie de tiempo de telemetría.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.Analytics.TelemetrySummaryDto">
+            <summary>
+            Representa un resumen estadístico de la telemetría en un período.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.DTOs.Analytics.AnomalyDto">
+            <summary>
+            Representa una anomalía detectada.
+            </summary>
+        </member>
+        <member name="T:ManagementApi.Repositories.DataLakeAnalyticsRepository">
+            <summary>
+            Implementación del repositorio de analíticas que consulta un Data Lake usando AWS Athena.
+            </summary>
+        </member>
+        <member name="M:ManagementApi.Repositories.DataLakeAnalyticsRepository.ExecuteQueryAndParseResultsAsync``1(System.String,System.Func{Amazon.Athena.Model.Row,``0})">
+            <summary>
+            Método genérico para ejecutar una consulta en Athena y parsear los resultados.
+            </summary>
+        </member>
+        <member name="T:Program">
+            <summary>
+            Auto-generated public partial Program class for top-level statement apps.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type)">
+            <summary>
+            Generates a documentation comment ID for a type.
+            Example: T:Namespace.Outer+Inner`1 becomes T:Namespace.Outer.Inner`1
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.PropertyInfo)">
+            <summary>
+            Generates a documentation comment ID for a property.
+            Example: P:Namespace.ContainingType.PropertyName or for an indexer P:Namespace.ContainingType.Item(System.Int32)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Type,System.String)">
+            <summary>
+            Generates a documentation comment ID for a property given its container type and property name.
+            Example: P:Namespace.ContainingType.PropertyName
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.CreateDocumentationId(System.Reflection.MethodInfo)">
+            <summary>
+            Generates a documentation comment ID for a method (or constructor).
+            For example:
+              M:Namespace.ContainingType.MethodName(ParamType1,ParamType2)~ReturnType
+              M:Namespace.ContainingType.#ctor(ParamType)
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.GetTypeDocId(System.Type,System.Boolean,System.Boolean)">
+            <summary>
+            Generates a documentation ID string for a type.
+            This method handles nested types (replacing '+' with '.'),
+            generic types, arrays, pointers, by-ref types, and generic parameters.
+            The <paramref name="includeGenericArguments"/> flag controls whether
+            constructed generic type arguments are emitted, while <paramref name="omitGenericArity"/>
+            controls whether the generic arity marker (e.g. "`1") is appended.
+            </summary>
+        </member>
+        <member name="M:Microsoft.AspNetCore.OpenApi.Generated.DocumentationCommentIdHelper.NormalizeDocId(System.String)">
+            <summary>
+            Normalizes a documentation comment ID to match the compiler-style format.
+            Strips the return type suffix for ordinary methods but retains it for conversion operators.
+            </summary>
+            <param name="docId">The documentation comment ID to normalize.</param>
+            <returns>The normalized documentation comment ID.</returns>
+        </member>
+    </members>
+</doc>

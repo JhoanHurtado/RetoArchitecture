@@ -17,7 +17,8 @@ spec:
     spec:
       containers:
       - name: apigateway
-        image: apigateway-aot:local # Tu imagen construida localmente
+        image: ccs-apigateway-aot:latest # Tu imagen construida localmente
+        imagePullPolicy: Never # Crucial para imágenes locales
         ports:
         - containerPort: 8080
         # Inyección de las cadenas de conexión desde el ConfigMap (03-config.yaml)

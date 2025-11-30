@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: stream-processor-deployment
+  namespace: ccs-system
+  labels:
+    app: stream-processor
+spec:
+  replicas: 3 # Puedes empezar con 2 y escalar según la carga
+  selector:
+    matchLabels:
+      app: stream-processor
+  template:
+    metadata:
+      labels:
+        app: stream-processor
+    spec:
+      containers:
+      - name: stream-processor
+        image: stream-processor:local # Asume que construyes la imagen con este nombre
+        imagePullPolicy: Never # Para usar imágenes locales
+        ports:
+        - containerPort: 8080 # Puerto de la aplicación
+        envFrom:
+        - configMapRef:
+            name: ccs-config # Inyecta todas las variables del ConfigMap
+        # Liveness y Readiness Probes para que K8s sepa si el pod está sano
+        readinessProbe:
+          httpGet:
+            path: /actuator/health/readiness
+            port: 8080
+          initialDelaySeconds: 20
+          periodSeconds: 15
+        livenessProbe:
+          httpGet:
+            path: /actuator/health/liveness
+            port: 8080
+          initialDelaySeconds: 60
+          periodSeconds: 30
+        resources:
+          limits:
+            cpu: "1"
+            memory: "1.5Gi"
+          requests:
+            cpu: "500m"
+            memory: "1Gi"

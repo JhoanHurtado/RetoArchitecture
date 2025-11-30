@@ -1,0 +1,46 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: rules-sync-deployment
+  namespace: ccs-system
+  labels:
+    app: rules-sync
+spec:
+  # 1 réplica es suficiente, ya que el consumer group de Kafka previene el trabajo duplicado.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: rules-sync
+  template:
+    metadata:
+      labels:
+        app: rules-sync
+    spec:
+      containers:
+      - name: rules-sync-service
+        image: rules-sync-service:local # Nombre de la imagen que construirás con Docker
+        imagePullPolicy: Never # Para usar imágenes locales
+        env:
+          # Inyecta la configuración de Kafka y Redis desde el ConfigMap central.
+          # .NET mapea automáticamente los dos guiones bajos (__) a dos puntos (:).
+          - name: Kafka__ConsumerSettings__BootstrapServers
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: KAFKA_BOOTSTRAP_SERVERS
+          - name: Kafka__RuleTopic
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: KAFKA_TOPIC_RULE_MANAGEMENT
+          - name: Kafka__VehicleTopic
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: KAFKA_TOPIC_VEHICLE_EVENTS
+          - name: Redis__ConnectionString
+            value: "redis-service:6379" # Usa el nombre del servicio de Redis en K8s
+        resources:
+          requests:
+            cpu: "100m"
+            memory: "128Mi"

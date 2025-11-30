@@ -1,0 +1,109 @@
+cd /Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/
+docker build -t apigateway-aot:local .
+
+
+cd /Volumes/Content/Proyects/RetoArchitecture/k8s-manifests
+# 1. Crear el Namespace (Espacio de Nombres)
+kubectl apply -f 00-namespace.yaml
+
+# 2. ConfigMaps (Variables de Entorno)
+kubectl apply -f 03-config.yaml
+
+# 3. Infraestructura de Estado (Redis y su Service)
+kubectl apply -f 05-redis-deployment.yaml
+
+# 4. Infraestructura del Bus (Kafka, Zookeeper y sus Services)
+# *Nota: Necesitarás manifiestos para Zookeeper y el PVC, que no te di. 
+# Usaré el service de Kafka como ejemplo.*
+kubectl apply -f 04-kafka-service.yaml
+
+# 5. La Aplicación (Deployment del ApiGateWay)
+kubectl apply -f 01-apigateway-deployment.yaml
+
+# 6. Exponer el Servicio (Service Externo)
+kubectl apply -f 02-apigateway-service.yaml
+
+kubectl get pods -n ccs-system
+kubectl get services -n ccs-system
+
+kubectl port-forward apigateway-deployment-6f8c984545-cxb9p 8888:8080 -n ccs-system
+
+#Construye las imágenes de Docker:
+# Construir ApiGateway
+cd /ruta/a/tu/ApiGateway
+docker build -t ccs-apigateway-aot:latest .
+
+# Construir Stream Processor
+cd /ruta/a/tu/stream-processor
+mvn clean install
+docker build -t stream-processor:local .
+
+
+Despliega en Kubernetes: Ejecuta estos comandos desde tu directorio k8s-manifests. El orden es importante.
+
+# 1. Crear el Namespace
+kubectl apply -f 00-namespace.yaml
+
+# 2. Crear el ConfigMap con todas las variables
+kubectl apply -f 03-config.yaml
+
+# 3. Desplegar Zookeeper (dependencia de Kafka)
+kubectl apply -f 06-zookeeper.yaml
+
+# 4. Desplegar Kafka
+kubectl apply -f 04-kafka.yaml
+
+# 5. Desplegar Redis
+kubectl apply -f 05-redis-deployment.yaml
+
+# Este Job se ejecuta después de que Kafka esté desplegado para crear los tópicos.
+kubectl apply -f 08-kafka-init-job.yaml
+
+# 6. Desplegar el ApiGateway
+kubectl apply -f 01-apigateway-deployment.yaml
+kubectl apply -f 02-apigateway-service.yaml
+
+# 7. Desplegar el Stream Processor
+kubectl apply -f 07-stream-processor-deployment.yaml
+
+
+#Verifica el estado:
+
+# Revisa que todos los pods estén corriendo
+kubectl get pods -n ccs-system -w
+
+# Revisa que todos los servicios estén creados
+kubectl get services -n ccs-system
+
+
+# 1. ApiGateway
+cd /ruta/a/ApiGateway
+docker build -t ccs-apigateway-aot:latest .
+
+# 2. Stream Processor
+cd /ruta/a/stream-processor
+mvn clean install
+docker build -t stream-processor:local .
+
+# 3. Action Orchestrator
+cd /ruta/a/Action.Orchestrator
+docker build -t action-orchestrator:local .
+
+
+# 1. Namespace y ConfigMap
+kubectl apply -f 00-namespace.yaml
+kubectl apply -f 03-config.yaml # ¡Actualizado!
+
+# 2. Infraestructura de estado (Zookeeper, Kafka, Redis)
+kubectl apply -f 06-zookeeper.yaml
+kubectl apply -f 04-kafka.yaml
+kubectl apply -f 05-redis-deployment.yaml
+
+# 3. Inicializar Tópicos de Kafka
+kubectl apply -f 08-kafka-init-job.yaml
+
+# 4. Desplegar Aplicaciones
+kubectl apply -f 01-apigateway-deployment.yaml
+kubectl apply -f 02-apigateway-service.yaml
+kubectl apply -f 07-stream-processor-deployment.yaml
+kubectl apply -f 09-action-orchestrator-deployment.yaml # ¡Nuevo!
