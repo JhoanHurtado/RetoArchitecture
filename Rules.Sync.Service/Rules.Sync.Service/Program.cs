@@ -6,6 +6,10 @@ using StackExchange.Redis;
 
 var builder = Host.CreateApplicationBuilder(args);
 
+// Asegura que las variables de entorno (ej. KAFKA__BOOTSTRAP_SERVERS) se carguen en la configuración.
+// Esto es crucial para que la configuración jerárquica (Kafka:BootstrapServers) funcione en K8s.
+builder.Configuration.AddEnvironmentVariables();
+
 // =================================================================
 // 1. Configuración de Kafka (Consumidor)
 // =================================================================
@@ -16,7 +20,7 @@ builder.Services.AddSingleton(consumerConfig);
 // =================================================================
 // 2. Configuración de Redis (Caché de Reglas y Vehículos)
 // =================================================================
-var redisConnectionString = builder.Configuration.GetValue<string>("Redis:ConnectionString") ?? "localhost:6379";
+var redisConnectionString = builder.Configuration.GetValue<string>("Redis:ConnectionString") ?? "redis-service:6378";
 builder.Services.AddSingleton<IConnectionMultiplexer>(ConnectionMultiplexer.Connect(redisConnectionString));
 
 // =================================================================
@@ -32,7 +36,7 @@ builder.Services.AddSingleton<VehicleSyncService>(); // Nuevo servicio para veh�
 // =================================================================
 
 builder.Services.AddHostedService<KafkaRuleConsumerWorker>(); // Escucha cambios en reglas
-builder.Services.AddHostedService<KafkaVehicleConsumerWorker>(); // Nuevo: Escucha cambios en vehículos
+builder.Services.AddHostedService<KafkaVehicleConsumerWorker>(); // Descomentado para activar el consumidor de vehículos
 builder.Services.AddHostedService<DeviceSyncService>(); // Nuevo: Escucha cambios en dispositivos
 
 // =================================================================

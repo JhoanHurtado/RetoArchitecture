@@ -1,4 +1,4 @@
-import React, { type FC } from 'react';
+import { type FC } from 'react';
 import { Loader, AlertCircle } from 'lucide-react';
 
 export const LoadingSpinner = () => (

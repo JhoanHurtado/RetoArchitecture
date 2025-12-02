@@ -28,41 +28,88 @@ public class KafkaVehicleConsumerWorker : BackgroundService
     {
         _logger.LogInformation("Vehicle Sync Worker iniciado. Escuchando tópico: {Topic}", _topic);
 
-        using var consumer = new ConsumerBuilder<Ignore, string>(_consumerConfig).Build();
+        using var consumer = new ConsumerBuilder<Ignore, string>(_consumerConfig)
+            .SetErrorHandler((_, e) => _logger.LogError("Kafka error: {Reason}", e.Reason))
+            .Build();
         consumer.Subscribe(_topic);
+
+        _logger.LogInformation("Subscripción completada al tópico: {Topic}", _topic);
 
         while (!stoppingToken.IsCancellationRequested)
         {
             try
             {
+                _logger.LogDebug("Esperando mensaje de Kafka...");
                 var consumeResult = consumer.Consume(stoppingToken);
-                var changeEvent = JsonSerializer.Deserialize<ChangeEvent<VehicleInfo>>(consumeResult.Message.Value);
 
-                if (changeEvent?.Payload != null)
+                if (consumeResult == null)
                 {
-                    using var scope = _serviceProvider.CreateScope();
-                    var vehicleSyncService = scope.ServiceProvider.GetRequiredService<VehicleSyncService>();
-                    
-                    switch (changeEvent.Operation)
+                    _logger.LogWarning("Se recibió un mensaje nulo.");
+                    continue;
+                }
+
+                _logger.LogInformation("Mensaje recibido en offset {Offset}: {Message}", 
+                    consumeResult.Offset, consumeResult.Message.Value);
+
+                ChangeEvent<VehicleInfo>? changeEvent = null;
+
+                try
+                {
+                    changeEvent = JsonSerializer.Deserialize<ChangeEvent<VehicleInfo>>(consumeResult.Message.Value);
+                    if (changeEvent == null)
                     {
-                        case "c": // Create
-                        case "u": // Update
-                            await vehicleSyncService.SyncVehicleAsync(changeEvent.Payload);
-                            break;
-                        case "d": // Delete
-                            await vehicleSyncService.DeleteVehicleAsync(changeEvent.Payload);
-                            break;
-                        default:
-                            _logger.LogWarning("Operación desconocida '{Op}' para el vehículo ID: {VehicleId}", 
-                                changeEvent.Operation, 
-                                changeEvent.Payload.VehiculoId);
-                            break;
+                        _logger.LogWarning("Mensaje recibido no pudo ser deserializado correctamente.");
+                        continue;
                     }
                 }
+                catch (JsonException jsonEx)
+                {
+                    _logger.LogError(jsonEx, "Error deserializando mensaje: {Message}", consumeResult.Message.Value);
+                    continue;
+                }
+
+                using var scope = _serviceProvider.CreateScope();
+                var vehicleSyncService = scope.ServiceProvider.GetRequiredService<VehicleSyncService>();
+
+                _logger.LogInformation("Procesando operación '{Op}' para vehículo ID: {VehicleId}", 
+                    changeEvent.Operation, 
+                    changeEvent.Payload?.VehiculoId);
+
+                switch (changeEvent.Operation)
+                {
+                    case "c": // Create
+                    case "u": // Update
+                        await vehicleSyncService.SyncVehicleAsync(changeEvent.Payload!);
+                        _logger.LogInformation("Vehículo ID {VehicleId} sincronizado correctamente.", changeEvent.Payload!.VehiculoId);
+                        break;
+
+                    case "d": // Delete
+                        await vehicleSyncService.DeleteVehicleAsync(changeEvent.Payload!);
+                        _logger.LogInformation("Vehículo ID {VehicleId} eliminado correctamente.", changeEvent.Payload!.VehiculoId);
+                        break;
+
+                    default:
+                        _logger.LogWarning("Operación desconocida '{Op}' para el vehículo ID: {VehicleId}", 
+                            changeEvent.Operation, 
+                            changeEvent.Payload?.VehiculoId);
+                        break;
+                }
             }
-            catch (OperationCanceledException) { break; }
-            catch (Exception ex) { _logger.LogError(ex, "Error procesando evento de vehículo."); }
+            catch (OperationCanceledException)
+            {
+                _logger.LogInformation("Operación cancelada, cerrando consumidor Kafka.");
+                break;
+            }
+            catch (ConsumeException cex)
+            {
+                _logger.LogError(cex, "Error consumiendo mensaje de Kafka: {Reason}", cex.Error.Reason);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Error inesperado procesando evento de vehículo.");
+            }
         }
+
         _logger.LogInformation("Vehicle Sync Worker detenido.");
     }
 }

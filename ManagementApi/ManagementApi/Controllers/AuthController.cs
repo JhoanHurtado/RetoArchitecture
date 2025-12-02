@@ -17,13 +17,29 @@ public class AuthController : ControllerBase
     }
 
     [HttpPost("login")]
-    [AllowAnonymous] // Este endpoint es público
+    [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequestDto request)
     {
-        var (success, token) = await _authService.LoginAsync(request.Email, request.Password);
+        try
+        {
+            var origin = Request.Headers["Origin"].ToString();
+            var remoteIp = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "Unknown";
+            var method = Request.Method;
+            var path = Request.Path;
 
-        if (!success || token == null) return Unauthorized(new { message = "Credenciales inválidas" });
+            Console.WriteLine($"Login request: Origin={origin}, IP={remoteIp}, Method={method}, Path={path}");
 
-        return Ok(new LoginResponseDto(token));
+            var (success, token) = await _authService.LoginAsync(request.Email, request.Password);
+
+            if (!success || token == null)
+                return Unauthorized(new { message = "Credenciales inválidas" });
+
+            return Ok(new LoginResponseDto(token));
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Login error: {ex}");
+            return StatusCode(500, ex.Message);
+        }
     }
 }

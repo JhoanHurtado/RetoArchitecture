@@ -6,9 +6,15 @@ metadata:
 data:
   # Las conexiones usan el nombre del Service de K8s (Service Discovery)
   REDIS_HOST: "redis-service"
-  REDIS_PORT: "6379"
+  REDIS_PORT: "6378"
   KAFKA_BOOTSTRAP_SERVERS: "kafka-service:9092"
+  REDIS_CONNECTION_STRING: "redis-service:6378"
 
+  POSTGRES_HOST: "192.168.20.207"
+  POSTGRES_PORT: "5432"
+  POSTGRES_DB: "ccs_db"
+  POSTGRES_USER: "ccs_user"
+  
   # Tópicos de Kafka
   KAFKA_TOPIC_RAW_TELEMETRY: "RAW_TELEMETRY"
   KAFKA_TOPIC_PROCESSED_EVENTS: "PROCESSED_EVENTS"
@@ -16,20 +22,24 @@ data:
   KAFKA_TOPIC_DLQ: "DEAD_LETTER_QUEUE"
   KAFKA_TOPIC_RULE_MANAGEMENT: "RULE_MANAGEMENT_TOPIC"
   KAFKA_TOPIC_VEHICLE_EVENTS: "VEHICLE_EVENTS_TOPIC"
+  KAFKA_TOPIC_DEVICE_EVENTS: "DEVICE_EVENTS_TOPIC"
 
   # Conexión a PostgreSQL (Asume que hay un servicio 'postgres-service')
-  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service:5432/ccs_db"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://192.168.20.207:5432/ccs_db"
   SPRING_DATASOURCE_USERNAME: "ccs_user"
+  SPRING_DATASOURCE_PASSWORD: "p4assword" # ¡Usar Secrets para esto en producción!
 
   # --- Configuración para ManagementApi ---
-  ConnectionStrings__DefaultConnection: "Host=postgres-service;Port=5432;Database=ccs_db;Username=ccs_user" # La contraseña se inyecta desde un Secret
-  Jwt__Issuer: "https://api.yourdomain.com"
-  Jwt__Audience": "https://api.yourdomain.com"
+  ConnectionStrings__DefaultConnection: "Host=192.168.20.207;Port=5432;Database=ccs_db;Username=ccs_user" # La contraseña se inyectará desde un Secret
+  Jwt__Issuer: "https://api.ccs.com"
+  Jwt__Audience: "https://api.ccs.com"
+
+  # --- Configuración para Trino ---
+  Trino__ServerUrl: "http://trino-service:8080"
   
-  # --- Configuración para AWS Athena (Data Lake) ---
-  AWS__Region: "us-east-1"
-  AWS__AthenaDatabase: "ccs_analytics_db"
-  AWS__AthenaS3OutputLocation: "s3://tu-bucket-de-resultados-athena/queries/"
+  # --- Configuración para AWS S3 ---
+  AWS__Region: "us-east-1" # Cambia a tu región de AWS
+  AWS__S3BucketName: "ccs-datalake-produccion" # ¡IMPORTANTE! Reemplaza con el nombre de tu bucket
 
   # --- Configuración para Action.Orchestrator ---
   Kafka__Topic: "ACTION_COMMANDS"

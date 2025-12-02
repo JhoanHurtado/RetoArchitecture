@@ -13,22 +13,38 @@ namespace ApiGateway.Services
         public EventBusService(IProducer<string, string> producer, IConfiguration config)
         {
             _producer = producer;
-            _topic = config["Kafka:Topic"] ?? "senales-input";
+
+            _topic = config["KAFKA_TOPIC_RAW_TELEMETRY"] ?? "RAW_TELEMETRY";
+
+            Console.WriteLine($"[EventBusService] Inicializado con tópico: {_topic}");
         }
 
         public async Task PublishAsync(SignalEnriched signal)
         {
-            var key = signal.VehiculoId.ToString(); // Particionar por Vehículo
-
-            // Serializamos usando el contexto generado para mejor rendimiento
-            // AOT-safe y con tipado fuerte mejora velocidad y reduce errores
-            var value = JsonSerializer.Serialize(signal, AppJsonContext.Default.SignalEnriched);
-
-            await _producer.ProduceAsync(_topic, new Message<string, string>
+            try
             {
-                Key = key,
-                Value = value
-            });
+                Console.WriteLine($"[EventBusService] Publicando mensaje para VehiculoId: {signal.VehiculoId}");
+
+                var key = signal.VehiculoId.ToString(); // Particionar por Vehículo
+
+                var value = JsonSerializer.Serialize(signal, AppJsonContext.Default.SignalEnriched);
+
+                Console.WriteLine($"[EventBusService] Mensaje serializado: {value}");
+
+                // Publicar mensaje en Kafka
+                var deliveryResult = await _producer.ProduceAsync(_topic, new Message<string, string>
+                {
+                    Key = key,
+                    Value = value
+                });
+
+                Console.WriteLine($"[EventBusService] Mensaje publicado en Kafka. Offset: {deliveryResult.Offset}");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[EventBusService] ERROR al publicar mensaje: {ex}");
+                throw; 
+            }
         }
     }
 }

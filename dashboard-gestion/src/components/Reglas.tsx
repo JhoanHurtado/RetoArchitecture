@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import * as api from '../apiService';
 import { LoadingSpinner, ErrorMessage } from './Shared';
 

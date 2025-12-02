@@ -5,7 +5,6 @@ metadata:
   name: kafka-topic-initializer
   namespace: ccs-system
 spec:
-  # Asegura que el job solo se ejecute una vez
   backoffLimit: 5 
   template:
     metadata:
@@ -13,40 +12,16 @@ spec:
     spec:
       containers:
       - name: kafka-topic-init
-        # Usamos la misma imagen de Kafka para acceder a las herramientas de administración
         image: confluentinc/cp-kafka:7.6.0
-        # El comando se ejecuta con bash
         command: ["/bin/bash", "-c"]
         args:
           - |
-            echo "Esperando que el broker de Kafka esté disponible..."
-            # Esperamos 20 segundos para dar tiempo a que el broker de Kafka inicie completamente
+            echo "Esperando que Kafka esté disponible..."
             sleep 20
-            
-            # --- CREAR TÓPICOS ---
-            # Para escalar el stream-processor a N réplicas, el número de particiones debe ser >= N.
-            # Empezamos con 3 particiones para permitir hasta 3 réplicas del stream-processor.
-            
-            echo "Creando tópico RAW_TELEMETRY..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic RAW_TELEMETRY --create --if-not-exists --partitions 3 --replication-factor 1
-            
-            echo "Creando tópico PROCESSED_EVENTS..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic PROCESSED_EVENTS --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Creando tópico ALERT_STREAM..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic ALERT_STREAM --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Creando tópico DEAD_LETTER_QUEUE..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic DEAD_LETTER_QUEUE --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Creando tópico ACTION_COMMANDS..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic ACTION_COMMANDS --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Creando tópico RULE_MANAGEMENT_TOPIC..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic RULE_MANAGEMENT_TOPIC --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Creando tópico VEHICLE_EVENTS_TOPIC..."
-            kafka-topics --bootstrap-server kafka-service:9092 --topic VEHICLE_EVENTS_TOPIC --create --if-not-exists --partitions 1 --replication-factor 1
-            
-            echo "Topics de Kafka inicializados correctamente."
-      restartPolicy: OnFailure # Si el comando falla (ej: Kafka no está listo), se reintenta.
+            for topic in RAW_TELEMETRY PROCESSED_EVENTS ALERT_STREAM DEAD_LETTER_QUEUE ACTION_COMMANDS RULE_MANAGEMENT_TOPIC VEHICLE_EVENTS_TOPIC DEVICE_EVENTS_TOPIC; do
+              echo "Creando tópico $topic..."
+              kafka-topics --bootstrap-server kafka-service:9092 --create \
+                --if-not-exists --topic $topic --partitions 1 --replication-factor 1
+            done
+            echo "Topics creados correctamente."
+      restartPolicy: OnFailure

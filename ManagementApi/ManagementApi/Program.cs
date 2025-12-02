@@ -1,7 +1,6 @@
 using System.Text;
-using Confluent.Kafka;
-using Amazon.Athena;
 using ManagementApi.Data;
+using Confluent.Kafka;
 using ManagementApi.Interfaces;
 using ManagementApi.Producers;
 using ManagementApi.Repositories;
@@ -20,7 +19,8 @@ builder.Services.AddCors(options =>
     options.AddPolicy(name: "myAllowSpecificOrigins",
                       policy  =>
                       {
-                          policy.WithOrigins("http://localhost:5173")
+                          policy
+                            .WithOrigins("*")
                                 .AllowAnyHeader()
                                 .AllowAnyMethod();
                       });
@@ -41,15 +41,8 @@ builder.Services.AddOpenApi();
 builder.Services.AddDbContext<ManagementDbContext>(options =>
     options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
-// 4. Configurar el Productor de Kafka
-var producerConfig = new ProducerConfig();
-configuration.GetSection("Kafka:ProducerSettings").Bind(producerConfig);
-builder.Services.AddSingleton<IProducer<Null, string>>(sp => 
-    new ProducerBuilder<Null, string>(producerConfig).Build());
-
-// Configuración de AWS
-builder.Services.AddDefaultAWSOptions(builder.Configuration.GetAWSOptions());
-builder.Services.AddAWSService<IAmazonAthena>();
+// 4. Configurar HttpClient para Trino
+builder.Services.AddHttpClient("Trino");
 
 // Inyección de dependencias para las capas
 // Capa de Acceso a Datos (Repositorios y Productores)
@@ -61,6 +54,19 @@ builder.Services.AddScoped<IRolRepository, RolRepository>();
 builder.Services.AddScoped<IVehiculoRepository, VehiculoRepository>();
 builder.Services.AddScoped<IRuleRepository, RuleRepository>();
 builder.Services.AddSingleton<IRuleProducer, RuleProducer>();
+builder.Services.AddScoped<IEventPublisher, KafkaEventPublisher>();
+
+// --- Configuración del Productor de Kafka ---
+// Registramos el productor de Kafka como un Singleton para que sea reutilizado en toda la aplicación.
+builder.Services.AddSingleton<IProducer<Null, string>>(sp =>
+{
+    var producerConfig = new ProducerConfig
+    {
+        // Obtenemos la URL de los servidores de Kafka desde la configuración (appsettings.json o variables de entorno de K8s)
+        BootstrapServers = configuration["KAFKA_BOOTSTRAP_SERVERS"]
+    };
+    return new ProducerBuilder<Null, string>(producerConfig).Build();
+});
 builder.Services.AddScoped<IAnalyticsRepository, DataLakeAnalyticsRepository>();
 
 // Capa de Lógica de Negocio (Servicios)

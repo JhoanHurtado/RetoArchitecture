@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard-deployment
+  namespace: ccs-system
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dashboard-gestion
+  template:
+    metadata:
+      labels:
+        app: dashboard-gestion
+    spec:
+      containers:
+      - name: dashboard-gestion
+        image: ccs-dashboard-gestion:latest
+        imagePullPolicy: Never
+        ports:
+        - containerPort: 81
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard-service
+  namespace: ccs-system
+spec:
+  type: LoadBalancer
+  selector:
+    app: dashboard-gestion
+  ports:
+  - protocol: TCP
+    port: 3000
+    targetPort: 80

@@ -1,0 +1,64 @@
+# --- Despliegue y Service de Kafka UI (Interfaz Web de Gestión) ---
+
+# --- 1. Despliegue de la Interfaz Gráfica de Kafka (Kafka UI) ---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kafka-ui-deployment
+  namespace: ccs-system
+  labels:
+    app: kafka-ui
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: kafka-ui
+  template:
+    metadata:
+      labels:
+        app: kafka-ui
+    spec:
+      containers:
+      - name: kafka-ui
+        # ProvectusLabs/kafka-ui es la imagen recomendada para esta tarea
+        image: provectuslabs/kafka-ui:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080 # Puerto interno de la aplicación
+        env:
+          # CRÍTICO: Conexión al Service de Kafka (asumiendo que se llama 'kafka-service' en 'ccs-system')
+          - name: KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS
+            value: "kafka-service:9092"
+          - name: KAFKA_CLUSTERS_0_NAME
+            value: "CCS Telemetry Cluster"
+          # Opcional: Se conecta a Zookeeper (asumiendo service name: zookeeper-service:2181)
+          - name: KAFKA_CLUSTERS_0_ZOOKEEPER
+            value: "zookeeper-service:2181" 
+          # Opcional: Configura la lectura de mensajes grandes (aumentar si se ven errores de timeout)
+          - name: KAFKA_CLUSTERS_0_PROPERTIES_MAX_PARTITION_FETCH_BYTES
+            value: "10485760" # 10MB
+        resources:
+          requests:
+            cpu: 200m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+
+---
+# --- 2. Service de Kafka UI para acceso externo (NodePort) ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kafka-ui-service-external
+  namespace: ccs-system
+spec:
+  selector:
+    app: kafka-ui
+  ports:
+    - protocol: TCP
+      port: 83 # Puerto que escucha el Service
+      targetPort: 8080 # Puerto interno del contenedor Kafka UI
+      # NodePort: Abre un puerto fijo para acceder desde la IP de cualquier nodo del clúster
+      nodePort: 30005 
+  type: LoadBalancer

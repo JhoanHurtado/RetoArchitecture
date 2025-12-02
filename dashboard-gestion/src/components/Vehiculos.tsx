@@ -14,10 +14,6 @@ const VehiculoModal = ({
   onSave: (data: VehiculoFormState) => void;
   vehiculo: VehiculoFormState | null;
 }) => {
-  // El estado se inicializa directamente con los datos del vehículo.
-  // Gracias a la prop `key` en el componente padre, este componente se
-  // recreará cada vez que se abra para un vehículo diferente,
-  // ejecutando de nuevo esta inicialización.
   const [formData, setFormData] = useState<Omit<api.Vehicle, 'vehiculoId' | 'ultimoEstado'>>(() => 
     vehiculo ? { placa: vehiculo.placa, tipo: vehiculo.tipo, propietarioId: vehiculo.propietarioId } : { placa: '', tipo: '', propietarioId: 0 }
   );

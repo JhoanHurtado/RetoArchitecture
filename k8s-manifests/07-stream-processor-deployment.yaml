@@ -1,3 +1,4 @@
+# --- Stream Processor Deployment ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -6,7 +7,7 @@ metadata:
   labels:
     app: stream-processor
 spec:
-  replicas: 3 # Puedes empezar con 2 y escalar según la carga
+  replicas: 3
   selector:
     matchLabels:
       app: stream-processor
@@ -17,30 +18,59 @@ spec:
     spec:
       containers:
       - name: stream-processor
-        image: stream-processor:local # Asume que construyes la imagen con este nombre
-        imagePullPolicy: Never # Para usar imágenes locales
+        image: ccs-stream-processor:latest
+        imagePullPolicy: Never
         ports:
-        - containerPort: 8080 # Puerto de la aplicación
+        - containerPort: 8080
+        env:
+        # Conexión a PostgreSQL en el host local
+        - name: SPRING_DATASOURCE_URL
+          value: jdbc:postgresql://192.168.20.207:5432/ccs_db
+        - name: SPRING_DATASOURCE_USERNAME
+          value: ccs_user
+        - name: SPRING_DATASOURCE_PASSWORD
+          value: p4assword
+
+        # Kafka y Redis desde el ConfigMap existente
         envFrom:
         - configMapRef:
-            name: ccs-config # Inyecta todas las variables del ConfigMap
-        # Liveness y Readiness Probes para que K8s sepa si el pod está sano
+            name: ccs-config
+
+        # Probes ajustadas para dar más tiempo al arranque
         readinessProbe:
           httpGet:
             path: /actuator/health/readiness
             port: 8080
-          initialDelaySeconds: 20
-          periodSeconds: 15
+          initialDelaySeconds: 40
+          periodSeconds: 10
         livenessProbe:
           httpGet:
             path: /actuator/health/liveness
             port: 8080
-          initialDelaySeconds: 60
-          periodSeconds: 30
+          initialDelaySeconds: 90
+          periodSeconds: 20
+
         resources:
-          limits:
-            cpu: "1"
-            memory: "1.5Gi"
           requests:
+            cpu: "100m"
+            memory: "256Mi"
+          limits:
             cpu: "500m"
-            memory: "1Gi"
+            memory: "512Mi"
+
+---
+# --- Stream Processor External Service ---
+apiVersion: v1
+kind: Service
+metadata:
+  name: stream-processor-service
+  namespace: ccs-system
+spec:
+  selector:
+    app: stream-processor
+  type: LoadBalancer
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8081
+      targetPort: 8080

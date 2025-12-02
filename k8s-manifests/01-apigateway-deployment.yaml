@@ -6,7 +6,7 @@ metadata:
   labels:
     app: apigateway
 spec:
-  replicas: 3 # Alta disponibilidad y escalado inicial
+  replicas: 3
   selector:
     matchLabels:
       app: apigateway
@@ -17,27 +17,21 @@ spec:
     spec:
       containers:
       - name: apigateway
-        image: ccs-apigateway-aot:latest # Tu imagen construida localmente
-        imagePullPolicy: Never # Crucial para imágenes locales
+        image: ccs-apigateway:latest
+        imagePullPolicy: Never
         ports:
         - containerPort: 8080
-        # Inyección de las cadenas de conexión desde el ConfigMap (03-config.yaml)
         env:
+        # Conexión directa a Kafka
         - name: ConnectionStrings__Kafka
-          valueFrom:
-            configMapKeyRef:
-              name: ccs-config
-              key: KAFKA_BOOTSTRAP_SERVERS
+          value: "kafka-service:9092"
+        # Conexión directa a Redis
         - name: ConnectionStrings__Redis
-          valueFrom:
-            configMapKeyRef:
-              name: ccs-config
-              key: REDIS_CONNECTION_STRING
-        # Optimización CRÍTICA para Native AOT: Baja solicitud de recursos
+          value: "redis-service.ccs-system.svc.cluster.local:6378,abortConnect=false"
         resources:
           limits:
-            cpu: 300m  # Límite de CPU
-            memory: 128Mi # Límite de Memoria (Bajo por AOT)
+            cpu: 300m
+            memory: 128Mi
           requests:
             cpu: 100m
             memory: 64Mi

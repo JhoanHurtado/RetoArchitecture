@@ -1,28 +1,28 @@
-using Amazon;
-using Amazon.Athena;
-using Amazon.Athena.Model;
-using Amazon.Runtime;
 using ManagementApi.DTOs.Analytics;
 using ManagementApi.Interfaces;
-
+using Trino.Data.ADO.Server;
+// using Trino.Data.ADO.Server; // Usamos la librería ADO.NET correcta
 namespace ManagementApi.Repositories;
 
 /// <summary>
-/// Implementación del repositorio de analíticas que consulta un Data Lake usando AWS Athena.
+/// Implementación del repositorio de analíticas que consulta un Data Lake usando Trino.
 /// </summary>
 public class DataLakeAnalyticsRepository : IAnalyticsRepository
 {
-    private readonly IAmazonAthena _athenaClient;
-    private readonly string _database;
-    private readonly string _s3OutputLocation;
+    private readonly string _trinoServerUrl;
+    private readonly string _trinoCatalog;
+    private readonly string _trinoSchema;
     private readonly ILogger<DataLakeAnalyticsRepository> _logger;
 
-    public DataLakeAnalyticsRepository(IConfiguration configuration, ILogger<DataLakeAnalyticsRepository> logger, IAmazonAthena athenaClient)
+    // Inyectamos IHttpClientFactory para crear clientes HTTP de forma eficiente.
+    public DataLakeAnalyticsRepository(IConfiguration configuration, ILogger<DataLakeAnalyticsRepository> logger)
     {
         _logger = logger;
-        _athenaClient = athenaClient;
-        _database = configuration["AWS:AthenaDatabase"]!;
-        _s3OutputLocation = configuration["AWS:AthenaS3OutputLocation"]!;
+        _trinoServerUrl = configuration["Trino:ServerUrl"]!;
+        // Asumimos que los datos están en el catálogo 'iceberg' y el esquema 'ccs_datalake'
+        // Esto debe coincidir con cómo configuraste Trino y tus tablas.
+        _trinoCatalog = "iceberg";
+        _trinoSchema = "ccs_datalake";
     }
 
     public async Task<IEnumerable<TelemetryHistoryDto>> GetTelemetryHistoryAsync(string deviceId, long startTime, long endTime, string? interval)
@@ -33,18 +33,18 @@ public class DataLakeAnalyticsRepository : IAnalyticsRepository
         // En un entorno de producción, valida y sanitiza 'deviceId' y 'interval'.
         var query = $@"
             SELECT timestamp, value, metric_name, unit
-            FROM ""{_database}"".""telemetry_raw""
+            FROM {_trinoCatalog}.{_trinoSchema}.telemetry_raw
             WHERE device_id = '{deviceId}'
-            AND ""timestamp"" BETWEEN {startTime} AND {endTime}
+            AND ""timestamp"" BETWEEN {startTime} AND {endTime} -- timestamp es una palabra reservada, por eso las comillas
             ORDER BY ""timestamp"" ASC;
         ";
 
-        return await ExecuteQueryAndParseResultsAsync(query, row => new TelemetryHistoryDto
+        return await ExecuteQueryAndParseResultsAsync(query, data => new TelemetryHistoryDto
         {
-            Timestamp = long.Parse(row.Data[0].VarCharValue),
-            Value = double.Parse(row.Data[1].VarCharValue),
-            MetricName = row.Data[2].VarCharValue,
-            Unit = row.Data[3].VarCharValue
+            Timestamp = Convert.ToInt64(data[0]),
+            Value = Convert.ToDouble(data[1]),
+            MetricName = data[2]?.ToString() ?? string.Empty,
+            Unit = data[3]?.ToString() ?? string.Empty
         });
     }
 
@@ -56,20 +56,20 @@ public class DataLakeAnalyticsRepository : IAnalyticsRepository
                 AVG(value) as average_value,
                 MIN(value) as min_value,
                 MAX(value) as max_value
-            FROM ""{_database}"".""telemetry_raw""
+            FROM {_trinoCatalog}.{_trinoSchema}.telemetry_raw
             WHERE device_id = '{deviceId}'
-            AND ""timestamp"" BETWEEN {startTime} AND {endTime};
+            AND ""timestamp"" BETWEEN {startTime} AND {endTime}; -- timestamp es una palabra reservada
         ";
-        
-        var results = await ExecuteQueryAndParseResultsAsync(query, row => new TelemetrySummaryDto
+
+        var results = await ExecuteQueryAndParseResultsAsync(query, data => new TelemetrySummaryDto
         {
-            TotalRecords = long.Parse(row.Data[0].VarCharValue),
-            AverageValue = double.TryParse(row.Data[1].VarCharValue, out var avg) ? avg : 0.0,
-            MinValue = double.TryParse(row.Data[2].VarCharValue, out var min) ? min : 0.0,
-            MaxValue = double.TryParse(row.Data[3].VarCharValue, out var max) ? max : 0.0
+            TotalRecords = Convert.ToInt64(data[0]),
+            AverageValue = data[1] != null ? Convert.ToDouble(data[1]) : 0.0,
+            MinValue = data[2] != null ? Convert.ToDouble(data[2]) : 0.0,
+            MaxValue = data[3] != null ? Convert.ToDouble(data[3]) : 0.0
         });
 
-        // La consulta de agregación siempre devuelve una sola fila.
+        // La consulta de agregación debería devolver una sola fila.
         return results.FirstOrDefault() ?? new TelemetrySummaryDto();
     }
 
@@ -87,81 +87,67 @@ public class DataLakeAnalyticsRepository : IAnalyticsRepository
 
         var whereSql = whereClauses.Any() ? $"WHERE {string.Join(" AND ", whereClauses)}" : "";
 
-        var query = $@"SELECT anomaly_id, device_id, metric, detected_at, severity, status FROM ""{_database}"".""anomalies"" {whereSql};";
+        var query = $@"SELECT anomaly_id, device_id, metric, detected_at, severity, status FROM {_trinoCatalog}.{_trinoSchema}.anomalies {whereSql};";
 
-        return await ExecuteQueryAndParseResultsAsync(query, row => new AnomalyDto
+        return await ExecuteQueryAndParseResultsAsync(query, data => new AnomalyDto
         {
-            AnomalyId = row.Data[0].VarCharValue,
-            DeviceId = row.Data[1].VarCharValue,
-            Metric = row.Data[2].VarCharValue,
-            DetectedAt = long.Parse(row.Data[3].VarCharValue),
-            Severity = row.Data[4].VarCharValue,
-            Status = row.Data[5].VarCharValue
+            AnomalyId = data[0]?.ToString() ?? string.Empty,
+            DeviceId = data[1]?.ToString() ?? string.Empty,
+            Metric = data[2]?.ToString() ?? string.Empty,
+            DetectedAt = Convert.ToInt64(data[3]),
+            Severity = data[4]?.ToString() ?? string.Empty,
+            Status = data[5]?.ToString() ?? string.Empty
         });
     }
 
     /// <summary>
-    /// Método genérico para ejecutar una consulta en Athena y parsear los resultados.
+    /// Método genérico para ejecutar una consulta en Trino y parsear los resultados.
     /// </summary>
-    private async Task<IEnumerable<T>> ExecuteQueryAndParseResultsAsync<T>(string queryString, Func<Row, T> rowParser)
+    private async Task<IEnumerable<T>> ExecuteQueryAndParseResultsAsync<T>(string queryString, Func<object[], T> rowParser)
     {
-        var startQueryRequest = new StartQueryExecutionRequest
+        var results = new List<T>();
+        // Construimos la cadena de conexión para el proveedor ADO.NET
+        // var connectionString = $"Server={_trinoServerUrl};User=ccs-user;Catalog={_trinoCatalog};Schema={_trinoSchema}";
+
+        var properties = new TrinoConnectionProperties()
         {
-            QueryString = queryString,
-            QueryExecutionContext = new QueryExecutionContext { Database = _database },
-            ResultConfiguration = new ResultConfiguration { OutputLocation = _s3OutputLocation }
+            Server = new Uri(_trinoServerUrl),
+            User = "ccs-user",
+            Catalog = _trinoCatalog,
+            Schema = _trinoSchema
         };
 
-        var startQueryResponse = await _athenaClient.StartQueryExecutionAsync(startQueryRequest);
-        var queryExecutionId = startQueryResponse.QueryExecutionId;
+        _logger.LogInformation("Ejecutando consulta en Trino: {Query}", queryString);
 
-        var getQueryExecutionRequest = new GetQueryExecutionRequest { QueryExecutionId = queryExecutionId };
-
-        // Sondear el estado de la consulta hasta que termine
-        QueryExecutionState? state = null;
-        var stopWatch = System.Diagnostics.Stopwatch.StartNew();
-        while (stopWatch.Elapsed.TotalMinutes < 2) // Timeout de 2 minutos
+        try
         {
-            var getQueryExecutionResponse = await _athenaClient.GetQueryExecutionAsync(getQueryExecutionRequest);
-            state = getQueryExecutionResponse.QueryExecution.Status.State;
+            // Usamos el patrón estándar de ADO.NET
+            await using var connection = new TrinoConnection(properties);
+            await connection.OpenAsync();
 
-            if (state == QueryExecutionState.SUCCEEDED)
+            await using var command = connection.CreateCommand();
+            command.CommandText = queryString;
+
+            await using var reader = await command.ExecuteReaderAsync();
+            while (await reader.ReadAsync())
             {
-                break;
-            }
+                var values = new object[reader.FieldCount];
+                reader.GetValues(values);
 
-            if (state == QueryExecutionState.FAILED || state == QueryExecutionState.CANCELLED)
-            {
-                var reason = getQueryExecutionResponse.QueryExecution.Status.StateChangeReason;
-                _logger.LogError("La consulta de Athena falló o fue cancelada. Razón: {Reason}", reason);
-                throw new InvalidOperationException($"La consulta de Athena falló: {reason}");
+                try
+                {
+                    results.Add(rowParser(values));
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Error al parsear una fila del resultado de Trino. Fila: {RowData}", string.Join(",", values));
+                }
             }
-
-            await Task.Delay(1000); // Esperar 1 segundo antes de volver a sondear
         }
-
-        if (state != QueryExecutionState.SUCCEEDED)
+        catch (Exception ex)
         {
-            throw new TimeoutException("La consulta de Athena excedió el tiempo de espera.");
-        }
-
-        // Obtener los resultados
-        var getQueryResultsRequest = new GetQueryResultsRequest { QueryExecutionId = queryExecutionId };
-        var getQueryResultsResponse = await _athenaClient.GetQueryResultsAsync(getQueryResultsRequest);
-
-        var results = new List<T>();
-        // La primera fila es la cabecera, la omitimos (Skip(1))
-        foreach (var row in getQueryResultsResponse.ResultSet.Rows.Skip(1))
-        {
-            try
-            {
-                results.Add(rowParser(row));
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Error al parsear una fila del resultado de Athena. Fila: {RowData}", string.Join(",", row.Data.Select(d => d.VarCharValue)));
-                // Continuar con la siguiente fila
-            }
+            _logger.LogError(ex, "Error al ejecutar la consulta en Trino.");
+            throw; // Relanzar la excepción para que el controlador la maneje
         }
 
         return results;

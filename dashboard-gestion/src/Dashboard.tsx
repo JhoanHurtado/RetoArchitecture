@@ -176,12 +176,12 @@ const Dashboard: FC<DashboardProps> = ({ onLogout }) => {
   const renderContent = () => {
     switch (activeTab) {
       case 'dashboard': return <DashboardView />;
-      case 'vehiculos': return <Vehiculos />; // Corregido
-      case 'usuarios': return <Usuarios />; // Corregido
+      case 'vehiculos': return <Vehiculos />;
+      case 'usuarios': return <Usuarios />;
       case 'propietarios': return <Propietarios />;
       case 'autoridades': return <Autoridades />;
-      case 'dispositivos': return <Dispositivos />; // Corregido
-      case 'reglas': return <Reglas />; // Corregido
+      case 'dispositivos': return <Dispositivos />;
+      case 'reglas': return <Reglas />;
       default: return <DashboardView />;
     }
   };

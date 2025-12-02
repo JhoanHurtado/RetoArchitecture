@@ -18,10 +18,26 @@
           }
         }
       },
-      "librdkafka.redist/2.12.0": {
+      "Confluent.Kafka.DependencyInjection/3.4.0": {
+        "type": "package",
+        "dependencies": {
+          "Confluent.Kafka": "2.11.0"
+        },
+        "compile": {
+          "lib/net8.0/Confluent.Kafka.DependencyInjection.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/net8.0/Confluent.Kafka.DependencyInjection.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "librdkafka.redist/2.12.1": {
         "type": "package",
         "build": {
-          "build/_._": {}
+          "build/librdkafka.redist.props": {}
         },
         "runtimeTargets": {
           "runtimes/linux-arm64/native/librdkafka.so": {
@@ -144,18 +160,6 @@
           "build/Microsoft.AspNetCore.OpenApi.targets": {}
         }
       },
-      "Microsoft.DotNet.ILCompiler/10.0.0": {
-        "type": "package",
-        "build": {
-          "build/Microsoft.DotNet.ILCompiler.props": {}
-        }
-      },
-      "Microsoft.NET.ILLink.Tasks/10.0.0": {
-        "type": "package",
-        "build": {
-          "build/Microsoft.NET.ILLink.Tasks.props": {}
-        }
-      },
       "Microsoft.OpenApi/2.0.0": {
         "type": "package",
         "compile": {
@@ -252,10 +256,29 @@
         "lib/netstandard2.0/Confluent.Kafka.xml"
       ]
     },
-    "librdkafka.redist/2.12.0": {
-      "sha512": "CZpY6RW/RVWtVUiwHIQCWHeyXHjt1cSlwdxJapx1jlr3z3T1Jwk/RdtEo2FyRL6PvELDO4NhZvaWs6BXdwCVDw==",
+    "Confluent.Kafka.DependencyInjection/3.4.0": {
+      "sha512": "gfm4AVSdPINtmeU/vrqsR6avzv9G7JrSXZiGUdPkPZKkk2UUEij7ZB7sGRjarew6LL62rB8ejQXF2VSMwe14PA==",
       "type": "package",
-      "path": "librdkafka.redist/2.12.0",
+      "path": "confluent.kafka.dependencyinjection/3.4.0",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "README.md",
+        "confluent.kafka.dependencyinjection.3.4.0.nupkg.sha512",
+        "confluent.kafka.dependencyinjection.nuspec",
+        "icon.png",
+        "lib/net6.0/Confluent.Kafka.DependencyInjection.dll",
+        "lib/net6.0/Confluent.Kafka.DependencyInjection.xml",
+        "lib/net8.0/Confluent.Kafka.DependencyInjection.dll",
+        "lib/net8.0/Confluent.Kafka.DependencyInjection.xml",
+        "lib/netstandard2.0/Confluent.Kafka.DependencyInjection.dll",
+        "lib/netstandard2.0/Confluent.Kafka.DependencyInjection.xml"
+      ]
+    },
+    "librdkafka.redist/2.12.1": {
+      "sha512": "5NGe+7zJnAvOE9rYGE2QFP+vJt7iBYN/f1a3TLS22x1RrHNypGFcA8bmibpIZ70SDsUMiVy7gtfcNqwKYsD+DQ==",
+      "type": "package",
+      "path": "librdkafka.redist/2.12.1",
       "files": [
         ".nupkg.metadata",
         ".signature.p7s",
@@ -271,7 +294,7 @@
         "build/native/lib/win/x86/win-x86-Release/v142/librdkafka.lib",
         "build/native/lib/win/x86/win-x86-Release/v142/librdkafkacpp.lib",
         "build/native/librdkafka.redist.targets",
-        "librdkafka.redist.2.12.0.nupkg.sha512",
+        "librdkafka.redist.2.12.1.nupkg.sha512",
         "librdkafka.redist.nuspec",
         "runtimes/linux-arm64/native/librdkafka.so",
         "runtimes/linux-x64/native/alpine-librdkafka.so",
@@ -315,84 +338,6 @@
         "lib/net10.0/Microsoft.AspNetCore.OpenApi.xml",
         "microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
         "microsoft.aspnetcore.openapi.nuspec"
-      ]
-    },
-    "Microsoft.DotNet.ILCompiler/10.0.0": {
-      "sha512": "f9u8fMRROe2lS5MOOLutK6iSNTK9pC3kqd90FIn8Sk29fbZ0QDjZrBbwUkhouk/8dppC71SIEQaag0lGRTxvfA==",
-      "type": "package",
-      "path": "microsoft.dotnet.ilcompiler/10.0.0",
-      "hasTools": true,
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "THIRD-PARTY-NOTICES.TXT",
-        "build/BuildFrameworkNativeObjects.proj",
-        "build/Microsoft.DotNet.ILCompiler.SingleEntry.targets",
-        "build/Microsoft.DotNet.ILCompiler.props",
-        "build/Microsoft.NETCore.Native.Publish.targets",
-        "build/Microsoft.NETCore.Native.Unix.targets",
-        "build/Microsoft.NETCore.Native.Windows.targets",
-        "build/Microsoft.NETCore.Native.targets",
-        "build/NativeAOT.natstepfilter",
-        "build/NativeAOT.natvis",
-        "build/WindowsAPIs.txt",
-        "build/findvcvarsall.bat",
-        "microsoft.dotnet.ilcompiler.10.0.0.nupkg.sha512",
-        "microsoft.dotnet.ilcompiler.nuspec",
-        "runtime.json",
-        "tools/netstandard/ILCompiler.Build.Tasks.deps.json",
-        "tools/netstandard/ILCompiler.Build.Tasks.dll"
-      ]
-    },
-    "Microsoft.NET.ILLink.Tasks/10.0.0": {
-      "sha512": "kICGrGYEzCNI3wPzfEXcwNHgTvlvVn9yJDhSdRK+oZQy4jvYH529u7O0xf5ocQKzOMjfS07+3z9PKRIjrFMJDA==",
-      "type": "package",
-      "path": "microsoft.net.illink.tasks/10.0.0",
-      "hasTools": true,
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "Icon.png",
-        "Sdk/Sdk.props",
-        "THIRD-PARTY-NOTICES.TXT",
-        "analyzers/dotnet/cs/ILLink.CodeFixProvider.dll",
-        "analyzers/dotnet/cs/ILLink.RoslynAnalyzer.dll",
-        "build/Microsoft.NET.ILLink.Analyzers.props",
-        "build/Microsoft.NET.ILLink.Tasks.props",
-        "build/Microsoft.NET.ILLink.targets",
-        "microsoft.net.illink.tasks.10.0.0.nupkg.sha512",
-        "microsoft.net.illink.tasks.nuspec",
-        "tools/net/ILLink.Tasks.deps.json",
-        "tools/net/ILLink.Tasks.dll",
-        "tools/net/Mono.Cecil.Mdb.dll",
-        "tools/net/Mono.Cecil.Pdb.dll",
-        "tools/net/Mono.Cecil.Rocks.dll",
-        "tools/net/Mono.Cecil.dll",
-        "tools/net/Sdk/Sdk.props",
-        "tools/net/build/Microsoft.NET.ILLink.Analyzers.props",
-        "tools/net/build/Microsoft.NET.ILLink.Tasks.props",
-        "tools/net/build/Microsoft.NET.ILLink.targets",
-        "tools/net/illink.deps.json",
-        "tools/net/illink.dll",
-        "tools/net/illink.runtimeconfig.json",
-        "tools/netframework/ILLink.Tasks.dll",
-        "tools/netframework/ILLink.Tasks.dll.config",
-        "tools/netframework/Mono.Cecil.Mdb.dll",
-        "tools/netframework/Mono.Cecil.Pdb.dll",
-        "tools/netframework/Mono.Cecil.Rocks.dll",
-        "tools/netframework/Mono.Cecil.dll",
-        "tools/netframework/Sdk/Sdk.props",
-        "tools/netframework/System.Buffers.dll",
-        "tools/netframework/System.Collections.Immutable.dll",
-        "tools/netframework/System.Memory.dll",
-        "tools/netframework/System.Numerics.Vectors.dll",
-        "tools/netframework/System.Reflection.Metadata.dll",
-        "tools/netframework/System.Runtime.CompilerServices.Unsafe.dll",
-        "tools/netframework/build/Microsoft.NET.ILLink.Analyzers.props",
-        "tools/netframework/build/Microsoft.NET.ILLink.Tasks.props",
-        "tools/netframework/build/Microsoft.NET.ILLink.targets",
-        "useSharedDesignerContext.txt"
       ]
     },
     "Microsoft.OpenApi/2.0.0": {
@@ -508,11 +453,11 @@
   "projectFileDependencyGroups": {
     "net10.0": [
       "Confluent.Kafka >= 2.12.0",
+      "Confluent.Kafka.DependencyInjection >= 3.4.0",
       "Microsoft.AspNetCore.OpenApi >= 10.0.0",
-      "Microsoft.DotNet.ILCompiler >= 10.0.0",
-      "Microsoft.NET.ILLink.Tasks >= 10.0.0",
       "MiniValidation >= 0.9.2",
-      "StackExchange.Redis >= 2.10.1"
+      "StackExchange.Redis >= 2.10.1",
+      "librdkafka.redist >= 2.12.1"
     ]
   },
   "packageFolders": {
@@ -562,21 +507,13 @@
             "target": "Package",
             "version": "[2.12.0, )"
           },
+          "Confluent.Kafka.DependencyInjection": {
+            "target": "Package",
+            "version": "[3.4.0, )"
+          },
           "Microsoft.AspNetCore.OpenApi": {
             "target": "Package",
             "version": "[10.0.0, )"
-          },
-          "Microsoft.DotNet.ILCompiler": {
-            "suppressParent": "All",
-            "target": "Package",
-            "version": "[10.0.0, )",
-            "autoReferenced": true
-          },
-          "Microsoft.NET.ILLink.Tasks": {
-            "suppressParent": "All",
-            "target": "Package",
-            "version": "[10.0.0, )",
-            "autoReferenced": true
           },
           "MiniValidation": {
             "target": "Package",
@@ -585,6 +522,10 @@
           "StackExchange.Redis": {
             "target": "Package",
             "version": "[2.10.1, )"
+          },
+          "librdkafka.redist": {
+            "target": "Package",
+            "version": "[2.12.1, )"
           }
         },
         "imports": [
@@ -598,12 +539,6 @@
         ],
         "assetTargetFallback": true,
         "warn": true,
-        "downloadDependencies": [
-          {
-            "name": "runtime.osx-arm64.Microsoft.DotNet.ILCompiler",
-            "version": "[10.0.0, 10.0.0]"
-          }
-        ],
         "frameworkReferences": {
           "Microsoft.AspNetCore.App": {
             "privateAssets": "none"

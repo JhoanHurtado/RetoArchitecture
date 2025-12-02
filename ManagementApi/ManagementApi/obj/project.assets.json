@@ -2,51 +2,6 @@
   "version": 3,
   "targets": {
     "net10.0": {
-      "AWSSDK.Athena/3.7.305.6": {
-        "type": "package",
-        "dependencies": {
-          "AWSSDK.Core": "[3.7.304.24, 4.0.0)"
-        },
-        "compile": {
-          "lib/net8.0/AWSSDK.Athena.dll": {
-            "related": ".pdb;.xml"
-          }
-        },
-        "runtime": {
-          "lib/net8.0/AWSSDK.Athena.dll": {
-            "related": ".pdb;.xml"
-          }
-        }
-      },
-      "AWSSDK.Core/3.7.304.24": {
-        "type": "package",
-        "compile": {
-          "lib/net8.0/AWSSDK.Core.dll": {
-            "related": ".pdb;.xml"
-          }
-        },
-        "runtime": {
-          "lib/net8.0/AWSSDK.Core.dll": {
-            "related": ".pdb;.xml"
-          }
-        }
-      },
-      "AWSSDK.Extensions.NETCore.Setup/3.7.300": {
-        "type": "package",
-        "dependencies": {
-          "AWSSDK.Core": "3.7.300"
-        },
-        "compile": {
-          "lib/net8.0/AWSSDK.Extensions.NETCore.Setup.dll": {
-            "related": ".pdb"
-          }
-        },
-        "runtime": {
-          "lib/net8.0/AWSSDK.Extensions.NETCore.Setup.dll": {
-            "related": ".pdb"
-          }
-        }
-      },
       "BCrypt.Net-Core/1.6.0": {
         "type": "package",
         "compile": {
@@ -708,6 +663,43 @@
           "lib/netstandard2.0/Mono.TextTemplating.dll": {}
         }
       },
+      "Newtonsoft.Json/13.0.1": {
+        "type": "package",
+        "compile": {
+          "lib/netstandard2.0/Newtonsoft.Json.dll": {
+            "related": ".xml"
+          }
+        },
+        "runtime": {
+          "lib/netstandard2.0/Newtonsoft.Json.dll": {
+            "related": ".xml"
+          }
+        }
+      },
+      "NH.Trino.Client/2025.11.15.6": {
+        "type": "package",
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.1"
+        },
+        "compile": {
+          "lib/netstandard2.0/Trino.Client.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/Trino.Client.dll": {}
+        }
+      },
+      "NH.Trino.Data.ADO/2025.11.15.6": {
+        "type": "package",
+        "dependencies": {
+          "NH.Trino.Client": "2025.11.15.6"
+        },
+        "compile": {
+          "lib/netstandard2.0/Trino.Data.ADO.dll": {}
+        },
+        "runtime": {
+          "lib/netstandard2.0/Trino.Data.ADO.dll": {}
+        }
+      },
       "Npgsql/8.0.3": {
         "type": "package",
         "compile": {
@@ -875,85 +867,6 @@
     }
   },
   "libraries": {
-    "AWSSDK.Athena/3.7.305.6": {
-      "sha512": "5TCfunk7rWUXjDi5hz2arVDIn98avf2MMCJ5SSfm/yNXq2W4Sv8dUpiREycH9lX0Qku16+KfEVlq987ZAqnftg==",
-      "type": "package",
-      "path": "awssdk.athena/3.7.305.6",
-      "hasTools": true,
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "analyzers/dotnet/cs/AWSSDK.Athena.CodeAnalysis.dll",
-        "analyzers/dotnet/cs/SharedAnalysisCode.dll",
-        "awssdk.athena.3.7.305.6.nupkg.sha512",
-        "awssdk.athena.nuspec",
-        "images/AWSLogo.png",
-        "lib/net35/AWSSDK.Athena.dll",
-        "lib/net35/AWSSDK.Athena.pdb",
-        "lib/net35/AWSSDK.Athena.xml",
-        "lib/net45/AWSSDK.Athena.dll",
-        "lib/net45/AWSSDK.Athena.pdb",
-        "lib/net45/AWSSDK.Athena.xml",
-        "lib/net8.0/AWSSDK.Athena.dll",
-        "lib/net8.0/AWSSDK.Athena.pdb",
-        "lib/net8.0/AWSSDK.Athena.xml",
-        "lib/netcoreapp3.1/AWSSDK.Athena.dll",
-        "lib/netcoreapp3.1/AWSSDK.Athena.pdb",
-        "lib/netcoreapp3.1/AWSSDK.Athena.xml",
-        "lib/netstandard2.0/AWSSDK.Athena.dll",
-        "lib/netstandard2.0/AWSSDK.Athena.pdb",
-        "lib/netstandard2.0/AWSSDK.Athena.xml",
-        "tools/install.ps1",
-        "tools/uninstall.ps1"
-      ]
-    },
-    "AWSSDK.Core/3.7.304.24": {
-      "sha512": "Rc6NwieEaGsKKjqRjW51Rd6c+5/ZO//7tJ81VsmRY9YoPdujW9mMOJlX6Y0jSm++lQsGzQylZ9TFflI/QKfkbA==",
-      "type": "package",
-      "path": "awssdk.core/3.7.304.24",
-      "hasTools": true,
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "awssdk.core.3.7.304.24.nupkg.sha512",
-        "awssdk.core.nuspec",
-        "images/AWSLogo.png",
-        "lib/net35/AWSSDK.Core.dll",
-        "lib/net35/AWSSDK.Core.pdb",
-        "lib/net35/AWSSDK.Core.xml",
-        "lib/net45/AWSSDK.Core.dll",
-        "lib/net45/AWSSDK.Core.pdb",
-        "lib/net45/AWSSDK.Core.xml",
-        "lib/net8.0/AWSSDK.Core.dll",
-        "lib/net8.0/AWSSDK.Core.pdb",
-        "lib/net8.0/AWSSDK.Core.xml",
-        "lib/netcoreapp3.1/AWSSDK.Core.dll",
-        "lib/netcoreapp3.1/AWSSDK.Core.pdb",
-        "lib/netcoreapp3.1/AWSSDK.Core.xml",
-        "lib/netstandard2.0/AWSSDK.Core.dll",
-        "lib/netstandard2.0/AWSSDK.Core.pdb",
-        "lib/netstandard2.0/AWSSDK.Core.xml",
-        "tools/account-management.ps1"
-      ]
-    },
-    "AWSSDK.Extensions.NETCore.Setup/3.7.300": {
-      "sha512": "zMxAHFYSAWHsVV9Cn96nE+V40agRCjT0etF10f0d/nFMMb1z7lecVwNadq9JYyqlDj+jsVRH9ydk4Al4v/1+jg==",
-      "type": "package",
-      "path": "awssdk.extensions.netcore.setup/3.7.300",
-      "files": [
-        ".nupkg.metadata",
-        ".signature.p7s",
-        "awssdk.extensions.netcore.setup.3.7.300.nupkg.sha512",
-        "awssdk.extensions.netcore.setup.nuspec",
-        "images/AWSLogo.png",
-        "lib/net8.0/AWSSDK.Extensions.NETCore.Setup.dll",
-        "lib/net8.0/AWSSDK.Extensions.NETCore.Setup.pdb",
-        "lib/netcoreapp3.1/AWSSDK.Extensions.NETCore.Setup.dll",
-        "lib/netcoreapp3.1/AWSSDK.Extensions.NETCore.Setup.pdb",
-        "lib/netstandard2.0/AWSSDK.Extensions.NETCore.Setup.dll",
-        "lib/netstandard2.0/AWSSDK.Extensions.NETCore.Setup.pdb"
-      ]
-    },
     "BCrypt.Net-Core/1.6.0": {
       "sha512": "hsKiHGjrnlDW05MzuzzlD9gNP8YOW2KbZ+FbvISrilsKJJ76tXKhWey6psZX5sd7DczNpSU2U6ldjPoblk8BLw==",
       "type": "package",
@@ -1824,6 +1737,57 @@
         "mono.texttemplating.nuspec"
       ]
     },
+    "Newtonsoft.Json/13.0.1": {
+      "sha512": "ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "type": "package",
+      "path": "newtonsoft.json/13.0.1",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "LICENSE.md",
+        "lib/net20/Newtonsoft.Json.dll",
+        "lib/net20/Newtonsoft.Json.xml",
+        "lib/net35/Newtonsoft.Json.dll",
+        "lib/net35/Newtonsoft.Json.xml",
+        "lib/net40/Newtonsoft.Json.dll",
+        "lib/net40/Newtonsoft.Json.xml",
+        "lib/net45/Newtonsoft.Json.dll",
+        "lib/net45/Newtonsoft.Json.xml",
+        "lib/netstandard1.0/Newtonsoft.Json.dll",
+        "lib/netstandard1.0/Newtonsoft.Json.xml",
+        "lib/netstandard1.3/Newtonsoft.Json.dll",
+        "lib/netstandard1.3/Newtonsoft.Json.xml",
+        "lib/netstandard2.0/Newtonsoft.Json.dll",
+        "lib/netstandard2.0/Newtonsoft.Json.xml",
+        "newtonsoft.json.13.0.1.nupkg.sha512",
+        "newtonsoft.json.nuspec",
+        "packageIcon.png"
+      ]
+    },
+    "NH.Trino.Client/2025.11.15.6": {
+      "sha512": "eX95dBpgJApXvzTEDWeJLpdPB0UrajmV/Y51sugOGgiHOaZ0GGIyWQscQLX6UPtC1Mt2//+f8yGyiBV2aGdFFw==",
+      "type": "package",
+      "path": "nh.trino.client/2025.11.15.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/netstandard2.0/Trino.Client.dll",
+        "nh.trino.client.2025.11.15.6.nupkg.sha512",
+        "nh.trino.client.nuspec"
+      ]
+    },
+    "NH.Trino.Data.ADO/2025.11.15.6": {
+      "sha512": "mAYr8gjRorYHBsoX58DrlWmQJR/JZDnE8q93D//Uo4l4TesSHLg0v3QQRvVRiUOKuWdx0+cLCzsyIJwZC1BKoA==",
+      "type": "package",
+      "path": "nh.trino.data.ado/2025.11.15.6",
+      "files": [
+        ".nupkg.metadata",
+        ".signature.p7s",
+        "lib/netstandard2.0/Trino.Data.ADO.dll",
+        "nh.trino.data.ado.2025.11.15.6.nupkg.sha512",
+        "nh.trino.data.ado.nuspec"
+      ]
+    },
     "Npgsql/8.0.3": {
       "sha512": "6WEmzsQJCZAlUG1pThKg/RmeF6V+I0DmBBBE/8YzpRtEzhyZzKcK7ulMANDm5CkxrALBEC8H+5plxHWtIL7xnA==",
       "type": "package",
@@ -2041,13 +2005,12 @@
   },
   "projectFileDependencyGroups": {
     "net10.0": [
-      "AWSSDK.Athena >= 3.7.305.6",
-      "AWSSDK.Extensions.NETCore.Setup >= 3.7.300",
       "BCrypt.Net-Core >= 1.6.0",
       "Confluent.Kafka >= 2.4.0",
       "Microsoft.AspNetCore.Authentication.JwtBearer >= 8.0.6",
       "Microsoft.AspNetCore.OpenApi >= 10.0.0",
       "Microsoft.EntityFrameworkCore.Design >= 8.0.6",
+      "NH.Trino.Data.ADO >= 2025.11.15.6",
       "Npgsql.EntityFrameworkCore.PostgreSQL >= 8.0.4"
     ]
   },
@@ -2094,14 +2057,6 @@
       "net10.0": {
         "targetAlias": "net10.0",
         "dependencies": {
-          "AWSSDK.Athena": {
-            "target": "Package",
-            "version": "[3.7.305.6, )"
-          },
-          "AWSSDK.Extensions.NETCore.Setup": {
-            "target": "Package",
-            "version": "[3.7.300, )"
-          },
           "BCrypt.Net-Core": {
             "target": "Package",
             "version": "[1.6.0, )"
@@ -2123,6 +2078,10 @@
             "suppressParent": "All",
             "target": "Package",
             "version": "[8.0.6, )"
+          },
+          "NH.Trino.Data.ADO": {
+            "target": "Package",
+            "version": "[2025.11.15.6, )"
           },
           "Npgsql.EntityFrameworkCore.PostgreSQL": {
             "target": "Package",

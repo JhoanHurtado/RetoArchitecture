@@ -6,8 +6,8 @@ using Rules.Sync.Service.Models;
 namespace Rules.Sync.Service.Services;
 
 /// <summary>
-/// Un servicio en segundo plano que consume eventos de dispositivos desde Kafka
-/// y sincroniza la información relevante en la caché de Redis.
+/// Servicio en segundo plano que consume eventos de dispositivos desde Kafka
+/// y sincroniza la información relevante en Redis.
 /// </summary>
 public class DeviceSyncService : BackgroundService
 {
@@ -34,7 +34,7 @@ public class DeviceSyncService : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         _consumer.Subscribe(_deviceTopic);
-        _logger.LogInformation("DeviceSyncService suscrito al tópico {Topic}", _deviceTopic);
+        _logger.LogInformation("DeviceSyncService suscrito al tópico '{Topic}'", _deviceTopic);
 
         while (!stoppingToken.IsCancellationRequested)
         {
@@ -42,15 +42,36 @@ public class DeviceSyncService : BackgroundService
             {
                 var consumeResult = await Task.Run(() => _consumer.Consume(stoppingToken), stoppingToken);
                 var message = consumeResult.Message.Value;
-                _logger.LogInformation("Evento de dispositivo recibido: {Message}", message);
+                _logger.LogInformation("Mensaje Kafka recibido: {Message}", message);
 
-                var changeEvent = JsonSerializer.Deserialize<ChangeEvent<DeviceInfoPayload>>(message, new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+                var changeEvent = JsonSerializer.Deserialize<ChangeEvent<DeviceInfoPayload>>(
+                    message,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true }
+                );
 
-                if (changeEvent?.Payload?.DeviceId == null)
+                if (changeEvent == null)
                 {
-                    _logger.LogWarning("Mensaje de evento de dispositivo inválido recibido.");
+                    _logger.LogWarning("No se pudo deserializar el mensaje: {Message}", message);
                     continue;
                 }
+
+                if (changeEvent.Payload == null)
+                {
+                    _logger.LogWarning("Payload nulo en el mensaje: {Message}", message);
+                    continue;
+                }
+
+                if (string.IsNullOrEmpty(changeEvent.Operation))
+                {
+                    _logger.LogWarning("Operation nula o vacía en el mensaje: {Message}", message);
+                    continue;
+                }
+
+                _logger.LogInformation(
+                    "Procesando operación '{Op}' para DeviceId: {DeviceId}", 
+                    changeEvent.Operation, 
+                    changeEvent.Payload.DeviceId
+                );
 
                 await ProcessDeviceEvent(changeEvent);
             }
@@ -76,15 +97,16 @@ public class DeviceSyncService : BackgroundService
         {
             case "d": // Delete
                 await db.KeyDeleteAsync(redisKey);
-                _logger.LogInformation("Información del dispositivo {DeviceId} eliminada de Redis.", payload.DeviceId);
+                _logger.LogInformation("Información del dispositivo '{DeviceId}' eliminada de Redis.", payload.DeviceId);
                 break;
-            
+
             case "c": // Create
             case "u": // Update
                 var cacheEntry = JsonSerializer.Serialize(payload);
                 await db.StringSetAsync(redisKey, cacheEntry);
-                _logger.LogInformation("Información del dispositivo {DeviceId} guardada/actualizada en Redis.", payload.DeviceId);
+                _logger.LogInformation("Información del dispositivo '{DeviceId}' guardada/actualizada en Redis: {Payload}", payload.DeviceId, cacheEntry);
                 break;
+
             default:
                 _logger.LogWarning("Operación desconocida '{Op}' para el dispositivo ID: {DeviceId}", changeEvent.Operation, payload.DeviceId);
                 break;

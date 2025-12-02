@@ -14,10 +14,6 @@ const PropietarioModal = ({
   onSave: (data: PropietarioFormState) => void;
   propietario: PropietarioFormState | null;
 }) => {
-  // El estado se inicializa directamente con los datos del propietario.
-  // Gracias a la prop `key` en el componente padre, este componente se
-  // recreará cada vez que se abra para un propietario diferente,
-  // ejecutando de nuevo esta inicialización.
   const [formData, setFormData] = useState<Omit<api.Propietario, 'propietarioId'>>(() => 
     propietario 
       ? { nombre: propietario.nombre, telefono: propietario.telefono || '', email: propietario.email }

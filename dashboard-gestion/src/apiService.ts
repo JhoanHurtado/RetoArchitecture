@@ -2,9 +2,8 @@ import axios from 'axios';
 import type { AxiosResponse } from 'axios';
 
 // --- CONFIGURACIÓN DE LA API ---
-// Usamos la URL de tu API de .NET.
-// Incluimos el prefijo de la versión para simplificar las llamadas a los endpoints.
-const API_BASE_URL = 'http://localhost:5297/management/v1'; // URL base de la API
+
+const API_BASE_URL = 'http://localhost:81/management/v1'; // URL base de la API
 
 const apiClient = axios.create({
   baseURL: API_BASE_URL,
@@ -22,8 +21,6 @@ apiClient.interceptors.request.use((config) => {
   return config;
 });
 
-// --- Definición de Tipos (Interfaces) ---
-// Corresponden a los DTOs del backend
 export interface TelemetryPoint {
   timestamp: number;
   value: number;
@@ -96,9 +93,8 @@ export interface BusinessMetrics {
 
 // --- Endpoint de Autenticación ---
 export const login = (email: string, password: string): Promise<AxiosResponse<{ token: string }>> => {
-  // Creamos una instancia separada para el login que NO usa el interceptor de token
-  const authClient = axios.create({ baseURL: 'http://localhost:5297' }); // La URL base para el login no tiene el prefijo /management/v1
-  return authClient.post('/auth/login', { email, password }); // Corregido según tu uso previo.
+  const authClient = axios.create({ baseURL: API_BASE_URL });
+  return authClient.post('/auth/login', { email, password }); 
 };
 
 
@@ -154,9 +150,6 @@ export const deleteVehiculo = (id: number): Promise<AxiosResponse> => apiClient.
 
 
 // --- Simulación de Métricas de Negocio (Prometheus) ---
-// NOTA: El frontend no puede consultar Prometheus directamente por seguridad.
-// En un sistema real, deberías crear un endpoint en tu backend que consulte
-// Prometheus y exponga estas métricas de negocio de forma segura.
 export const getBusinessMetrics = async (): Promise<BusinessMetrics> => {
     await new Promise(resolve => setTimeout(resolve, 500)); // Simular latencia de red
     return {

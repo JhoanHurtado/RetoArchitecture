@@ -1,12 +1,9 @@
 {
   "version": 2,
-  "dgSpecHash": "nsbjUBcAr3w=",
+  "dgSpecHash": "O/+9qC3j0rM=",
   "success": true,
   "projectFilePath": "/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/ManagementApi.csproj",
   "expectedPackageFiles": [
-    "/Users/jhoanhurtado/.nuget/packages/awssdk.athena/3.7.305.6/awssdk.athena.3.7.305.6.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/awssdk.core/3.7.304.24/awssdk.core.3.7.304.24.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/awssdk.extensions.netcore.setup/3.7.300/awssdk.extensions.netcore.setup.3.7.300.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/bcrypt.net-core/1.6.0/bcrypt.net-core.1.6.0.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/confluent.kafka/2.4.0/confluent.kafka.2.4.0.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg.sha512",
@@ -33,6 +30,9 @@
     "/Users/jhoanhurtado/.nuget/packages/microsoft.identitymodel.tokens/7.1.2/microsoft.identitymodel.tokens.7.1.2.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/microsoft.openapi/2.0.0/microsoft.openapi.2.0.0.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/mono.texttemplating/2.2.1/mono.texttemplating.2.2.1.nupkg.sha512",
+    "/Users/jhoanhurtado/.nuget/packages/newtonsoft.json/13.0.1/newtonsoft.json.13.0.1.nupkg.sha512",
+    "/Users/jhoanhurtado/.nuget/packages/nh.trino.client/2025.11.15.6/nh.trino.client.2025.11.15.6.nupkg.sha512",
+    "/Users/jhoanhurtado/.nuget/packages/nh.trino.data.ado/2025.11.15.6/nh.trino.data.ado.2025.11.15.6.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/npgsql/8.0.3/npgsql.8.0.3.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/npgsql.entityframeworkcore.postgresql/8.0.4/npgsql.entityframeworkcore.postgresql.8.0.4.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/system.codedom/4.4.0/system.codedom.4.4.0.nupkg.sha512",

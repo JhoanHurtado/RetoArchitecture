@@ -76,33 +76,25 @@
             Obtiene una lista de todos los dispositivos.
             </summary>
         </member>
-        <member name="M:ManagementApi.Controllers.DevicesController.GetDeviceById(System.String)">
-            <summary>
-            Obtiene los detalles de un dispositivo específico por su ID.
-            </summary>
-            <param name="id">El ID único del hardware del dispositivo.</param>
-        </member>
         <member name="M:ManagementApi.Controllers.DevicesController.CreateDevice(ManagementApi.DTOs.CreateDeviceDto)">
             <summary>
             Registra un nuevo dispositivo en el sistema.
             </summary>
-            <remarks>
-            Solo los usuarios con el rol 'ADMIN' pueden crear dispositivos.
-            </remarks>
-            <param name="createDeviceDto">Datos para crear el nuevo dispositivo.</param>
+        </member>
+        <member name="M:ManagementApi.Controllers.DevicesController.GetDeviceById(System.String)">
+            <summary>
+            Obtiene los detalles de un dispositivo específico por su ID.
+            </summary>
         </member>
         <member name="M:ManagementApi.Controllers.DevicesController.UpdateDevice(System.String,ManagementApi.DTOs.UpdateDeviceDto)">
             <summary>
             Actualiza un dispositivo existente.
             </summary>
-            <param name="id">El ID del dispositivo a actualizar.</param>
-            <param name="updateDeviceDto">Los nuevos datos para el dispositivo.</param>
         </member>
         <member name="M:ManagementApi.Controllers.DevicesController.DeleteDevice(System.String)">
             <summary>
             Elimina un dispositivo del sistema.
             </summary>
-            <param name="id">El ID del dispositivo a eliminar.</param>
         </member>
         <member name="T:ManagementApi.Controllers.PropietariosController">
             <summary>
@@ -374,13 +366,19 @@
         </member>
         <member name="T:ManagementApi.Repositories.DataLakeAnalyticsRepository">
             <summary>
-            Implementación del repositorio de analíticas que consulta un Data Lake usando AWS Athena.
+            Implementación del repositorio de analíticas que consulta un Data Lake usando Trino.
             </summary>
         </member>
-        <member name="M:ManagementApi.Repositories.DataLakeAnalyticsRepository.ExecuteQueryAndParseResultsAsync``1(System.String,System.Func{Amazon.Athena.Model.Row,``0})">
+        <member name="M:ManagementApi.Repositories.DataLakeAnalyticsRepository.ExecuteQueryAndParseResultsAsync``1(System.String,System.Func{System.Object[],``0})">
             <summary>
-            Método genérico para ejecutar una consulta en Athena y parsear los resultados.
+            Método genérico para ejecutar una consulta en Trino y parsear los resultados.
             </summary>
+        </member>
+        <member name="T:ManagementApi.Models.ChangeEvent`1">
+            <summary>
+            Un contenedor genérico para eventos de cambio de datos (CDC) que se publicarán en Kafka.
+            </summary>
+            <typeparam name="T">El tipo del payload del evento.</typeparam>
         </member>
         <member name="T:Program">
             <summary>

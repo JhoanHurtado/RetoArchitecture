@@ -1,20 +1,18 @@
 {
   "version": 2,
-  "dgSpecHash": "Hxqa4PEBjwA=",
+  "dgSpecHash": "hxa1f1ApgV8=",
   "success": true,
   "projectFilePath": "/Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/ApiGateway.csproj",
   "expectedPackageFiles": [
     "/Users/jhoanhurtado/.nuget/packages/confluent.kafka/2.12.0/confluent.kafka.2.12.0.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/librdkafka.redist/2.12.0/librdkafka.redist.2.12.0.nupkg.sha512",
+    "/Users/jhoanhurtado/.nuget/packages/confluent.kafka.dependencyinjection/3.4.0/confluent.kafka.dependencyinjection.3.4.0.nupkg.sha512",
+    "/Users/jhoanhurtado/.nuget/packages/librdkafka.redist/2.12.1/librdkafka.redist.2.12.1.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/microsoft.aspnetcore.openapi/10.0.0/microsoft.aspnetcore.openapi.10.0.0.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/microsoft.dotnet.ilcompiler/10.0.0/microsoft.dotnet.ilcompiler.10.0.0.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/microsoft.net.illink.tasks/10.0.0/microsoft.net.illink.tasks.10.0.0.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/microsoft.openapi/2.0.0/microsoft.openapi.2.0.0.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/minivalidation/0.9.2/minivalidation.0.9.2.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/pipelines.sockets.unofficial/2.2.8/pipelines.sockets.unofficial.2.2.8.nupkg.sha512",
     "/Users/jhoanhurtado/.nuget/packages/stackexchange.redis/2.10.1/stackexchange.redis.2.10.1.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/system.io.hashing/9.0.10/system.io.hashing.9.0.10.nupkg.sha512",
-    "/Users/jhoanhurtado/.nuget/packages/runtime.osx-arm64.microsoft.dotnet.ilcompiler/10.0.0/runtime.osx-arm64.microsoft.dotnet.ilcompiler.10.0.0.nupkg.sha512"
+    "/Users/jhoanhurtado/.nuget/packages/system.io.hashing/9.0.10/system.io.hashing.9.0.10.nupkg.sha512"
   ],
   "logs": []
 }

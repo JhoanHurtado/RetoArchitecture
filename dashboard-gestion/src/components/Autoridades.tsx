@@ -17,9 +17,6 @@ const AutoridadModal = ({
   onSave: (data: AutoridadFormState) => void;
   autoridad: AutoridadFormState | null;
 }) => {
-  // Inicializamos el estado directamente basado en las props.
-  // React solo usará el valor inicial en el primer render.
-  // Usamos una clave (key) en el componente para forzar un re-montado cuando cambie la autoridad.
   const [formData, setFormData] = useState<Omit<api.Autoridad, 'autoridadId'>>(() => {
     return autoridad 
       ? { nombre: autoridad.nombre, tipo: autoridad.tipo, contactoPrincipal: autoridad.contactoPrincipal || '' }

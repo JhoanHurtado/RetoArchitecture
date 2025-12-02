@@ -8,47 +8,16 @@
     ".NETCoreApp,Version=v10.0": {
       "ManagementApi/1.0.0": {
         "dependencies": {
-          "AWSSDK.Athena": "3.7.305.6",
-          "AWSSDK.Extensions.NETCore.Setup": "3.7.300",
           "BCrypt.Net-Core": "1.6.0",
           "Confluent.Kafka": "2.4.0",
           "Microsoft.AspNetCore.Authentication.JwtBearer": "8.0.6",
           "Microsoft.AspNetCore.OpenApi": "10.0.0",
           "Microsoft.EntityFrameworkCore.Design": "8.0.6",
+          "NH.Trino.Data.ADO": "2025.11.15.6",
           "Npgsql.EntityFrameworkCore.PostgreSQL": "8.0.4"
         },
         "runtime": {
           "ManagementApi.dll": {}
-        }
-      },
-      "AWSSDK.Athena/3.7.305.6": {
-        "dependencies": {
-          "AWSSDK.Core": "3.7.304.24"
-        },
-        "runtime": {
-          "lib/net8.0/AWSSDK.Athena.dll": {
-            "assemblyVersion": "3.3.0.0",
-            "fileVersion": "3.7.305.6"
-          }
-        }
-      },
-      "AWSSDK.Core/3.7.304.24": {
-        "runtime": {
-          "lib/net8.0/AWSSDK.Core.dll": {
-            "assemblyVersion": "3.3.0.0",
-            "fileVersion": "3.7.304.24"
-          }
-        }
-      },
-      "AWSSDK.Extensions.NETCore.Setup/3.7.300": {
-        "dependencies": {
-          "AWSSDK.Core": "3.7.304.24"
-        },
-        "runtime": {
-          "lib/net8.0/AWSSDK.Extensions.NETCore.Setup.dll": {
-            "assemblyVersion": "3.3.0.0",
-            "fileVersion": "3.7.7.0"
-          }
         }
       },
       "BCrypt.Net-Core/1.6.0": {
@@ -585,6 +554,36 @@
           }
         }
       },
+      "Newtonsoft.Json/13.0.1": {
+        "runtime": {
+          "lib/netstandard2.0/Newtonsoft.Json.dll": {
+            "assemblyVersion": "13.0.0.0",
+            "fileVersion": "13.0.1.25517"
+          }
+        }
+      },
+      "NH.Trino.Client/2025.11.15.6": {
+        "dependencies": {
+          "Newtonsoft.Json": "13.0.1"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Trino.Client.dll": {
+            "assemblyVersion": "2025.11.15.6",
+            "fileVersion": "2025.11.15.6"
+          }
+        }
+      },
+      "NH.Trino.Data.ADO/2025.11.15.6": {
+        "dependencies": {
+          "NH.Trino.Client": "2025.11.15.6"
+        },
+        "runtime": {
+          "lib/netstandard2.0/Trino.Data.ADO.dll": {
+            "assemblyVersion": "2025.11.15.6",
+            "fileVersion": "2025.11.15.6"
+          }
+        }
+      },
       "Npgsql/8.0.3": {
         "runtime": {
           "lib/net8.0/Npgsql.dll": {
@@ -694,27 +693,6 @@
       "type": "project",
       "serviceable": false,
       "sha512": ""
-    },
-    "AWSSDK.Athena/3.7.305.6": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-5TCfunk7rWUXjDi5hz2arVDIn98avf2MMCJ5SSfm/yNXq2W4Sv8dUpiREycH9lX0Qku16+KfEVlq987ZAqnftg==",
-      "path": "awssdk.athena/3.7.305.6",
-      "hashPath": "awssdk.athena.3.7.305.6.nupkg.sha512"
-    },
-    "AWSSDK.Core/3.7.304.24": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-Rc6NwieEaGsKKjqRjW51Rd6c+5/ZO//7tJ81VsmRY9YoPdujW9mMOJlX6Y0jSm++lQsGzQylZ9TFflI/QKfkbA==",
-      "path": "awssdk.core/3.7.304.24",
-      "hashPath": "awssdk.core.3.7.304.24.nupkg.sha512"
-    },
-    "AWSSDK.Extensions.NETCore.Setup/3.7.300": {
-      "type": "package",
-      "serviceable": true,
-      "sha512": "sha512-zMxAHFYSAWHsVV9Cn96nE+V40agRCjT0etF10f0d/nFMMb1z7lecVwNadq9JYyqlDj+jsVRH9ydk4Al4v/1+jg==",
-      "path": "awssdk.extensions.netcore.setup/3.7.300",
-      "hashPath": "awssdk.extensions.netcore.setup.3.7.300.nupkg.sha512"
     },
     "BCrypt.Net-Core/1.6.0": {
       "type": "package",
@@ -883,6 +861,27 @@
       "sha512": "sha512-KZYeKBET/2Z0gY1WlTAK7+RHTl7GSbtvTLDXEZZojUdAPqpQNDL6tHv7VUpqfX5VEOh+uRGKaZXkuD253nEOBQ==",
       "path": "mono.texttemplating/2.2.1",
       "hashPath": "mono.texttemplating.2.2.1.nupkg.sha512"
+    },
+    "Newtonsoft.Json/13.0.1": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-ppPFpBcvxdsfUonNcvITKqLl3bqxWbDCZIzDWHzjpdAHRFfZe0Dw9HmA0+za13IdyrgJwpkDTDA9fHaxOrt20A==",
+      "path": "newtonsoft.json/13.0.1",
+      "hashPath": "newtonsoft.json.13.0.1.nupkg.sha512"
+    },
+    "NH.Trino.Client/2025.11.15.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-eX95dBpgJApXvzTEDWeJLpdPB0UrajmV/Y51sugOGgiHOaZ0GGIyWQscQLX6UPtC1Mt2//+f8yGyiBV2aGdFFw==",
+      "path": "nh.trino.client/2025.11.15.6",
+      "hashPath": "nh.trino.client.2025.11.15.6.nupkg.sha512"
+    },
+    "NH.Trino.Data.ADO/2025.11.15.6": {
+      "type": "package",
+      "serviceable": true,
+      "sha512": "sha512-mAYr8gjRorYHBsoX58DrlWmQJR/JZDnE8q93D//Uo4l4TesSHLg0v3QQRvVRiUOKuWdx0+cLCzsyIJwZC1BKoA==",
+      "path": "nh.trino.data.ado/2025.11.15.6",
+      "hashPath": "nh.trino.data.ado.2025.11.15.6.nupkg.sha512"
     },
     "Npgsql/8.0.3": {
       "type": "package",

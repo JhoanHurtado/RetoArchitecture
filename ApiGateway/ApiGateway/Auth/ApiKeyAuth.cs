@@ -9,7 +9,6 @@ namespace ApiGateway.Auth
     {
         private const string ApiKeyHeaderName = "X-API-KEY";
 
-        // En producción, estas keys estarían en una base de datos o Vault
         private const string ValidApiKey = "ccs-secure-iot-token-2025";
 
         public ApiKeyAuthHandler(

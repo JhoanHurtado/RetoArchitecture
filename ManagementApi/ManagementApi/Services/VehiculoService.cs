@@ -7,10 +7,16 @@ namespace ManagementApi.Services;
 public class VehiculoService
 {
     private readonly IVehiculoRepository _repository;
+    private readonly IEventPublisher _eventPublisher;
+    private readonly IConfiguration _configuration;
+    private readonly ILogger<VehiculoService> _logger;
 
-    public VehiculoService(IVehiculoRepository repository)
+    public VehiculoService(IVehiculoRepository repository, IEventPublisher eventPublisher, IConfiguration configuration, ILogger<VehiculoService> logger)
     {
         _repository = repository;
+        _eventPublisher = eventPublisher;
+        _configuration = configuration;
+        _logger = logger;
     }
 
     public async Task<IEnumerable<VehiculoResponseDto>> GetAllAsync()
@@ -36,6 +42,10 @@ public class VehiculoService
             UltimoEstado = "{}"
         };
         var newVehiculo = await _repository.AddAsync(vehiculo);
+
+        // Publicar evento de creación en Kafka
+        await PublishVehicleEvent("c", newVehiculo);
+
         return new VehiculoResponseDto { VehiculoId = newVehiculo.VehiculoId, Placa = newVehiculo.Placa, PropietarioId = newVehiculo.PropietarioId, Tipo = newVehiculo.Tipo, UltimoEstado = newVehiculo.UltimoEstado };
     }
 
@@ -49,6 +59,9 @@ public class VehiculoService
         vehiculo.PropietarioId = dto.PropietarioId;
 
         await _repository.UpdateAsync(vehiculo);
+
+        // Publicar evento de actualización en Kafka
+        await PublishVehicleEvent("u", vehiculo);
         return true;
     }
 
@@ -58,6 +71,36 @@ public class VehiculoService
         if (vehiculo == null) return false;
 
         await _repository.DeleteAsync(id);
+
+        // Publicar evento de eliminación en Kafka
+        await PublishVehicleEvent("d", vehiculo);
+
         return true;
+    }
+
+    /// <summary>
+    /// Publica un evento de cambio de vehículo en el tópico de Kafka correspondiente.
+    /// </summary>
+    private async Task PublishVehicleEvent(string operation, Vehiculo vehiculo)
+    {
+        try
+        {
+            var vehicleTopic = _configuration["KAFKA_TOPIC_VEHICLE_EVENTS"]
+                              ?? throw new InvalidOperationException("El tópico de Kafka 'KAFKA_TOPIC_VEHICLE_EVENTS' no está configurado.");
+
+            var payload = new
+            {
+                VehiculoId = vehiculo.VehiculoId,
+                Placa = vehiculo.Placa,
+                OwnerId = vehiculo.PropietarioId 
+            };
+
+            _logger.LogInformation("🚀 Publicando evento de vehículo en Kafka. Tópico: {Topic}, Operación: {Operation}, VehiculoId: {VehiculoId}", vehicleTopic, operation, vehiculo.VehiculoId);
+            await _eventPublisher.PublishAsync(vehicleTopic, operation, payload);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error al intentar publicar el evento del vehículo {VehiculoId} en Kafka.", vehiculo.VehiculoId);
+        }
     }
 }

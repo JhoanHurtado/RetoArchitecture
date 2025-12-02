@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
       - name: action-orchestrator
-        image: action-orchestrator:local # Asume que construyes la imagen con este nombre
+        image: ccs-action-orchestrator:latest # Asume que construyes la imagen con este nombre
         imagePullPolicy: Never
         # Inyecta la configuración. .NET mapea automáticamente los dos guiones bajos (__) a dos puntos (:)
         envFrom:

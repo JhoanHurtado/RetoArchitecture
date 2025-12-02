@@ -10,7 +10,7 @@ namespace ManagementApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("management/v1/devices")]
-[Authorize(Roles = "ADMIN")]
+[Authorize(Roles = "ADMINISTRATOR")]
 public class DevicesController : ControllerBase
 {
     private readonly DeviceService _deviceService;

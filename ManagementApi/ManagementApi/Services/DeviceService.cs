@@ -80,9 +80,9 @@ public class DeviceService
         if (device == null) return false;
 
         await _deviceRepository.DeleteAsync(id);
-
+        
         // Publicar evento de eliminación en Kafka
-        var deviceTopic = _configuration["Kafka:Topics:DeviceEvents"];
+        var deviceTopic = _configuration["KAFKA_TOPIC_DEVICE_EVENTS"];
         var payload = new { DeviceId = id };
         await _eventPublisher.PublishAsync(deviceTopic, "d", payload);
 
@@ -93,7 +93,7 @@ public class DeviceService
     {
         try
         {
-            var deviceTopic = _configuration["Kafka:Topics:DeviceEvents"] 
+            var deviceTopic = _configuration["KAFKA_TOPIC_DEVICE_EVENTS"] 
                               ?? throw new InvalidOperationException("El tópico de Kafka 'DeviceEvents' no está configurado.");
 
             string? placa = null;
@@ -106,11 +106,12 @@ public class DeviceService
             var payload = new
             {
                 DeviceId = deviceId,
-                Activo = activo,
+                IsActive = activo, 
                 VehiculoId = vehiculoId,
                 Placa = placa
             };
 
+            _logger.LogInformation("🚀 Publicando evento de dispositivo en Kafka. Tópico: {Topic}, Operación: {Operation}, DeviceId: {DeviceId}", deviceTopic, operation, deviceId);
             await _eventPublisher.PublishAsync(deviceTopic, operation, payload);
         }
         catch (Exception ex)

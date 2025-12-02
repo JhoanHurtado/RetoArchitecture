@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Dashboard from './Dashboard';
 import Login from './Login';
 
@@ -15,8 +15,6 @@ const App = () => {
     setToken(null);
   };
 
-  // Si no hay token, muestra la página de Login.
-  // Si hay token, muestra el Dashboard y le pasa la función de logout.
   if (!token) {
     return <Login onLoginSuccess={handleLoginSuccess} />;
   }

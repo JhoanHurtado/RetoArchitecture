@@ -1,0 +1,171 @@
+# ===============================
+# Deployment de Trino Coordinator
+# ===============================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trino-coordinator-deployment
+  namespace: ccs-system
+  labels:
+    app: trino-coordinator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trino-coordinator
+  template:
+    metadata:
+      labels:
+        app: trino-coordinator
+    spec:
+      containers:
+      - name: trino-coordinator
+        image: trinodb/trino:latest
+        ports:
+        - containerPort: 8080
+        env:
+          # Credenciales de AWS desde el Secret
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_ACCESS_KEY_ID
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_SECRET_ACCESS_KEY
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "1Gi"
+          limits:
+            cpu: "500m"
+            memory: "2Gi"
+        volumeMounts:
+          # Montamos el catálogo Iceberg desde ConfigMap
+          - name: trino-catalog
+            mountPath: /etc/trino/catalog
+      volumes:
+        - name: trino-catalog
+          configMap:
+            name: trino-catalog-config
+            items:
+              - key: iceberg.properties
+                path: iceberg.properties
+
+---
+# ===============================
+# Service de Trino
+# ===============================
+apiVersion: v1
+kind: Service
+metadata:
+  name: trino-service
+  namespace: ccs-system
+spec:
+  selector:
+    app: trino-coordinator
+  ports:
+  - name: http
+    protocol: TCP
+    port: 8080
+    targetPort: 8080
+
+---
+# ===============================
+# ConfigMap para catálogo Iceberg
+# ===============================
+# ===============================
+# Deployment de Trino Coordinator
+# ===============================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: trino-coordinator-deployment
+  namespace: ccs-system
+  labels:
+    app: trino-coordinator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: trino-coordinator
+  template:
+    metadata:
+      labels:
+        app: trino-coordinator
+    spec:
+      containers:
+      - name: trino-coordinator
+        image: trinodb/trino:latest
+        ports:
+        - containerPort: 8080
+        env:
+          # Credenciales de AWS desde el Secret
+          - name: AWS_ACCESS_KEY_ID
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_ACCESS_KEY_ID
+          - name: AWS_SECRET_ACCESS_KEY
+            valueFrom:
+              secretKeyRef:
+                name: ccs-secrets
+                key: AWS_SECRET_ACCESS_KEY
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "1Gi"
+          limits:
+            cpu: "500m"
+            memory: "2Gi"
+        volumeMounts:
+          # Montamos el catálogo Iceberg desde ConfigMap
+          - name: trino-catalog
+            mountPath: /etc/trino/catalog
+      volumes:
+        - name: trino-catalog
+          configMap:
+            name: trino-catalog-config
+            items:
+              - key: iceberg.properties
+                path: iceberg.properties
+
+---
+# ===============================
+# Service de Trino
+# ===============================
+apiVersion: v1
+kind: Service
+metadata:
+  name: trino-service
+  namespace: ccs-system
+spec:
+  type: LoadBalancer
+  selector:
+    app: trino-coordinator
+  ports:
+  - name: http
+    protocol: TCP
+    port: 8080
+    targetPort: 8080
+
+---
+# ===============================
+# ConfigMap para catálogo Iceberg
+# ===============================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: trino-catalog-config
+  namespace: ccs-system
+data:
+  iceberg.properties: |
+    connector.name=iceberg
+    hive.metastore=glue
+    hive.s3.aws-access-key=${AWS_ACCESS_KEY_ID}
+    hive.s3.aws-secret-key=${AWS_SECRET_ACCESS_KEY}
+    hive.s3.endpoint=https://s3.amazonaws.com
+    hive.s3.path-style-access=true
+    hive.catalog=iceberg

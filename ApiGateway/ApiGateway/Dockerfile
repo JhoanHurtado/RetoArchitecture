@@ -1,42 +1,41 @@
-# -------------------------------------------------------------
-# FASE 1: BUILD (AOT)
-# -------------------------------------------------------------
+# =======================================================
+# STAGE 1: BUILD
+# =======================================================
+# Usamos la versión 10.0 del SDK
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-
-# Define arquitectura del contenedor explícitamente (opcional)
-ARG TARGETARCH=arm64
-
 WORKDIR /src
 
-RUN apt-get update && apt-get install -y \
-    clang \
-    lld \
-    zlib1g-dev \
-    libkrb5-dev \
-    && rm -rf /var/lib/apt/lists/*
-
+# Copiar proyecto y restaurar paquetes
 COPY ApiGateway.csproj .
 RUN dotnet restore
 
+# Copiar todo el código
 COPY . .
 
-# Compilar como AOT ARM64
-RUN dotnet publish "ApiGateway.csproj" \
-    -c Release \
-    -r linux-arm64 \
-    --self-contained true \
-    /p:PublishAot=true \
-    -o /app/publish
+# Publicar sin AOT
+RUN dotnet publish "ApiGateway.csproj" -c Release -o /app/publish
 
-# -------------------------------------------------------------
-# FASE FINAL (runtime-deps ARM64 AUTO-DETECT)
-# -------------------------------------------------------------
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0
-
+# =======================================================
+# STAGE 2: FINAL (Runtime completo)
+# =======================================================
+# Usamos la versión 10.0 del runtime de ASP.NET
+FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
-COPY --from=build /app/publish/ApiGateway /app/ApiGateway
 
+# AÑADIDO: Instalar la librería nativa librdkafka1 desde los repositorios de Debian
+# Esto es esencial para que Confluent.Kafka funcione en Linux.
+RUN apt-get update && apt-get install -y librdkafka1
+
+# Copiar la publicación del build
+COPY --from=build /app/publish .
+
+# Puerto expuesto
 EXPOSE 8080
 ENV ASPNETCORE_URLS=http://+:8080
 
-ENTRYPOINT ["/app/ApiGateway"]
+# Variables de entorno para Kafka y Redis
+ENV KAFKA_BOOTSTRAP_SERVERS=kafka-service:9092
+ENV REDIS_CONNECTION=redis-service.ccs-system.svc.cluster.local:6379
+
+# Ejecutable
+ENTRYPOINT ["dotnet", "ApiGateway.dll"]

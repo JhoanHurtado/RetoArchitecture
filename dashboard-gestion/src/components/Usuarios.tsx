@@ -3,8 +3,6 @@ import * as api from '../apiService';
 import { Edit, Trash2, PlusCircle, X } from 'lucide-react';
 import { LoadingSpinner, ErrorMessage } from './Shared';
 
-// Este tipo representa los datos que maneja el formulario.
-// Es una combinación de las propiedades de la API y las necesarias para el formulario.
 type UserFormState = Partial<api.User> & {
   rolId?: number;
   propietarioId?: number;
@@ -20,9 +18,6 @@ const UsuarioModal = ({
   onSave: (data: UserFormState) => void;
   usuario: UserFormState | null;
 }) => {
-  // El estado se inicializa directamente con los datos del usuario.
-  // Gracias a la prop `key` en el componente padre, este componente se
-  // recreará cada vez que se abra para un usuario diferente.
   const [formData, setFormData] = useState<UserFormState>(() => 
     usuario 
       ? { ...usuario }

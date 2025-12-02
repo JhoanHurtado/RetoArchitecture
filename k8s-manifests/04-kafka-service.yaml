@@ -33,7 +33,7 @@ spec:
       - name: kafka
         image: confluentinc/cp-kafka:7.6.0
         ports:
-        - containerPort: 9099 # Puerto interno
+        - containerPort: 9092 # Puerto interno estándar de Kafka
         volumeMounts:
           - name: kafka-storage
             mountPath: /var/lib/kafka/data
@@ -44,8 +44,10 @@ spec:
           - name: KAFKA_ZOOKEEPER_CONNECT
             value: "zookeeper-service:2181" # Usamos un Service de Zookeeper
           # CRÍTICO: Listener interno para otros pods
+          - name: KAFKA_LISTENER_SECURITY_PROTOCOL_MAP
+            value: "PLAINTEXT:PLAINTEXT"
           - name: KAFKA_ADVERTISED_LISTENERS
-            value: "PLAINTEXT://kafka-service:9099" 
+            value: "PLAINTEXT://kafka-service:9092" # Usamos el puerto estándar
           - name: KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR
             value: "1"
         resources:
@@ -68,6 +70,6 @@ spec:
     app: kafka
   ports:
     - protocol: TCP
-      port: 9099 # Puerto de comunicación interna
-      targetPort: 9099
-  type: ClusterIP
+      port: 9092 # Puerto de comunicación interna (ClusterIP)
+      targetPort: 9092 # Puerto del Pod/Contenedor
+  type: LoadBalancer # CRÍTICO: EXPUESTO AL EXTERIOR

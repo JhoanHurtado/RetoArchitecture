@@ -1,3 +1,4 @@
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -17,27 +18,52 @@ spec:
     spec:
       containers:
       - name: management-api
-        image: management-api:local # Nombre de la imagen que construirás con Docker
+        image: ccs-management-api:latest
         imagePullPolicy: Never
         ports:
         - containerPort: 8080
         envFrom:
         - configMapRef:
-            name: ccs-config # Carga toda la configuración no sensible
+            name: ccs-config
+        - secretRef:
+            name: ccs-secrets
         env:
-          # Inyecta la configuración sensible desde el Secret
+          # Cadena de conexión completa usando contraseña del Secret
           - name: ConnectionStrings__DefaultConnection
-            value: "Host=postgres-service;Port=5432;Database=ccs_db;Username=ccs_user;Password=$(POSTGRES_PASSWORD)"
+            value: "Host=$(POSTGRES_HOST);Port=$(POSTGRES_PORT);Database=$(POSTGRES_DB);Username=$(POSTGRES_USER);Password=$(POSTGRES_PASSWORD)"
+          # Variables individuales para la cadena de conexión
+          - name: POSTGRES_HOST
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: POSTGRES_HOST
+          - name: POSTGRES_PORT
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: POSTGRES_PORT
+          - name: POSTGRES_DB
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: POSTGRES_DB
+          - name: POSTGRES_USER
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: POSTGRES_USER
           - name: POSTGRES_PASSWORD
             valueFrom:
               secretKeyRef:
                 name: ccs-secrets
                 key: POSTGRES_PASSWORD
+          # JWT Key
           - name: Jwt__Key
             valueFrom:
               secretKeyRef:
                 name: ccs-secrets
                 key: JWT_KEY
+          # Credenciales AWS
           - name: AWS__AccessKeyId
             valueFrom:
               secretKeyRef:
@@ -48,7 +74,29 @@ spec:
               secretKeyRef:
                 name: ccs-secrets
                 key: AWS_SECRET_ACCESS_KEY
+          # Kafka
+          - name: KAFKA_BOOTSTRAP_SERVERS
+            valueFrom:
+              configMapKeyRef:
+                name: ccs-config
+                key: KAFKA_BOOTSTRAP_SERVERS
         resources:
           requests:
             cpu: "200m"
             memory: "256Mi"
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: management-api-service
+  namespace: ccs-system
+spec:
+  type: LoadBalancer   # Usa NodePort si es local
+  selector:
+    app: management-api
+  ports:
+    - name: http
+      protocol: TCP
+      port: 81          # Puerto expuesto por el Service
+      targetPort: 8080  # Puerto del contenedor definido en el Deployment

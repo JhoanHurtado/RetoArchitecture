@@ -20,7 +20,6 @@ const Login: FC<LoginProps> = ({ onLoginSuccess }) => {
     try {
       const response = await api.login(email, password);
       // --- VALIDACIÓN CLAVE ---
-      // Nos aseguramos de que el token existe y no es una cadena vacía antes de proceder.
       if (response.data && response.data.token) {
         onLoginSuccess(response.data.token);
       } else {

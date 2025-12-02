@@ -6,8 +6,10 @@ metadata:
 spec:
   selector:
     app: apigateway
+  type: LoadBalancer
   ports:
-    - protocol: TCP
-      port: 80 # Puerto que escucha el Load Balancer
-      targetPort: 8080 # Puerto interno del contenedor
-  type: LoadBalancer # Usa LoadBalancer para obtener un IP externo (o NodePort si es local)
+    - name: http
+      protocol: TCP
+      port: 80          # Puerto dentro del cluster
+      targetPort: 8080  # Puerto del contenedor
+      nodePort: 30080   # Puerto fijo accesible desde fuera

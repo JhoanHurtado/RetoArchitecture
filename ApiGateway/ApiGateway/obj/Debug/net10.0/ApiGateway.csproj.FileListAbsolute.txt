@@ -60,3 +60,4 @@
 /Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/obj/Debug/net10.0/ApiGateway.pdb
 /Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/obj/Debug/net10.0/ApiGateway.genruntimeconfig.cache
 /Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/obj/Debug/net10.0/ref/ApiGateway.dll
+/Volumes/Content/Proyects/RetoArchitecture/ApiGateway/ApiGateway/obj/Debug/net10.0/ApiGateway.sourcelink.json

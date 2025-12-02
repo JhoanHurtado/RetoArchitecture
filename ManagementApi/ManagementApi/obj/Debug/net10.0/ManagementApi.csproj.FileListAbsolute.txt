@@ -140,6 +140,7 @@
 /Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/obj/Debug/net10.0/ManagementApi.genruntimeconfig.cache
 /Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/obj/Debug/net10.0/ref/ManagementApi.dll
 /Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/BCrypt.Net-Core.dll
-/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/AWSSDK.Athena.dll
-/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/AWSSDK.Core.dll
-/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/AWSSDK.Extensions.NETCore.Setup.dll
+/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/obj/Debug/net10.0/ManagementApi.sourcelink.json
+/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/Newtonsoft.Json.dll
+/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/Trino.Client.dll
+/Volumes/Content/Proyects/RetoArchitecture/ManagementApi/ManagementApi/bin/Debug/net10.0/Trino.Data.ADO.dll
