@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: ccs-secrets
+  namespace: ccs-system
+type: Opaque
+data:
+  # echo -n 'p4assword' | base64
+  POSTGRES_PASSWORD: ""
+  # echo -n 'UNA_CLAVE_SECRETA_SUPER_LARGA_Y_SEGURA_PARA_PRODUCCION' | base64
+  JWT_KEY: ""
+  # echo -n 'TU_ACCESS_KEY_ID_REAL' | base64
+  AWS_ACCESS_KEY_ID: ""
+  # echo -n 'TU_SECRET_ACCESS_KEY_REAL' | base64
+  AWS_SECRET_ACCESS_KEY: ""
